@@ -139,7 +139,7 @@
         whatsapp:
           "https://wa.me/918900941410?text=Hi%20V%20BRO%27S%20Bhathu%20Basti%2C%20I%20found%20you%20via%20your%20QR%20page.%20",
         waCatalogue: "https://wa.me/c/918900941410",
-        website: "https://vbros.in",
+        website: "",
         facebook: "",
         instagram: "https://www.instagram.com/v_bro_s_bathu_basti_bambooflat/",
         justdial:
@@ -187,7 +187,7 @@
         whatsapp:
           "https://wa.me/918900941410?text=Hi%20V%20BRO%27S%20Bambooflat%2C%20I%20found%20you%20via%20your%20QR%20page.%20",
         waCatalogue: "https://wa.me/c/918900941410",
-        website: "https://vbros.in",
+        website: "",
         facebook: "",
         instagram: "https://www.instagram.com/v_bro_s_bathu_basti_bambooflat/",
         justdial: "",
@@ -234,7 +234,7 @@
         whatsapp:
           "https://wa.me/919597202416?text=Hi%20V%20BRO%27S%20Junglighat%2C%20I%20found%20you%20via%20your%20QR%20page.%20",
         waCatalogue: "https://wa.me/c/919597202416",
-        website: "https://vbros.in",
+        website: "",
         facebook: "",
         instagram: "https://www.instagram.com/vbros_familystore/",
         justdial: "",

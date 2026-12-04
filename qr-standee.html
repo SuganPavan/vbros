@@ -225,15 +225,15 @@
 </head>
 <body>
   <div class="controls">
-    <label for="baseUrlInput">Your Live Website Base URL (Same Website for Both Branches)</label>
-    <input type="url" id="baseUrlInput" value="https://vbros.in" placeholder="https://vbros.in or your Netlify URL" />
+    <label for="baseUrlInput">Your Live Vercel Website URL (Auto-Detected When Opened on Vercel)</label>
+    <input type="url" id="baseUrlInput" value="" placeholder="https://your-project.vercel.app" />
     <div class="btn-row">
       <button type="button" class="btn btn-gold" id="printBothBtn">Print Both Standees</button>
       <a class="btn btn-outline" style="text-align:center;text-decoration:none;" href="./?branch=bhathubasti" target="_blank">Preview Bhathu Basti</a>
       <a class="btn btn-outline" style="text-align:center;text-decoration:none;" href="./?branch=bambooflat" target="_blank">Preview Bambooflat</a>
     </div>
     <p class="tip">
-      Paste your live <strong>https://</strong> website URL above. Each QR code opens the <strong>exact same website</strong>, automatically switching address, Google Maps directions, Google Reviews, and WhatsApp message for that branch!
+      Open this page directly on your <strong>Vercel URL</strong> (e.g. <code>https://your-site.vercel.app/qr-standee</code>) — your live URL is filled in automatically! Or paste your exact <code>https://...vercel.app</code> link above.
     </p>
   </div>
 
@@ -299,9 +299,18 @@
     const urlBambooEl = document.getElementById("urlBambooflat");
 
     function normalizeBase(raw) {
-      let clean = (raw || "").trim() || "https://vbros.in";
+      let clean = (raw || "").trim();
+      if (!clean) {
+        const origin = window.location.origin;
+        clean = origin && origin.startsWith("http") ? origin : "https://your-project.vercel.app";
+      }
       clean = clean.replace(/\/+$/, "");
       return clean;
+    }
+
+    // Auto-fill current deployed URL (e.g. https://your-project.vercel.app)
+    if (window.location.origin && window.location.origin.startsWith("http")) {
+      baseUrlInput.value = window.location.origin;
     }
 
     function drawQR(container, url) {
