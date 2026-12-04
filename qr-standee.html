@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>V BRO’S — 2-Location Printable QR Code Standees (Bhathu Basti &amp; Bambooflat)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Montserrat", sans-serif;
+      background: radial-gradient(circle at 50% 0%, #231b12 0%, #0d0b09 65%);
+      color: #f8f5ef;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 48px;
+      gap: 26px;
+    }
+
+    /* Controls Bar (hidden when printing) */
+    .controls {
+      width: 100%;
+      max-width: 680px;
+      background: rgba(255, 250, 240, 0.05);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .controls label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #f2d488;
+      text-transform: uppercase;
+    }
+    .controls input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(0, 0, 0, 0.45);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.86rem;
+      outline: none;
+    }
+    .controls input:focus { border-color: #f2d488; }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .btn {
+      flex: 1;
+      min-width: 150px;
+      padding: 11px 14px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #e7c66d 0%, #c69a2c 100%);
+      color: #14100a;
+      border: 1px solid #f2d488;
+    }
+    .btn-outline {
+      background: transparent;
+      color: #f8f5ef;
+      border: 1px solid rgba(212, 175, 55, 0.55);
+    }
+    .tip {
+      margin: 0;
+      font-size: 0.7rem;
+      line-height: 1.5;
+      color: #b9ae9e;
+    }
+
+    /* 2-Branch Standees Grid */
+    .standees-grid {
+      width: 100%;
+      max-width: 880px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 24px;
+      justify-items: center;
+    }
+
+    .standee-col {
+      width: 100%;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Printable Luxury Counter Standee */
+    .standee {
+      width: 100%;
+      background: linear-gradient(165deg, #1a140d 0%, #0d0b09 65%, #19130c 100%);
+      border: 2px solid #d4af37;
+      border-radius: 24px;
+      padding: 30px 24px 26px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .branch-pill {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(242, 212, 136, 0.55);
+      background: rgba(212, 175, 55, 0.14);
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: #f2d488;
+      margin-bottom: 10px;
+    }
+    .standee-brand {
+      margin: 0;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 2.65rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      line-height: 1;
+      color: #f6e0a8;
+    }
+    .standee-tag {
+      margin: 6px 0 20px;
+      font-size: 0.66rem;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      color: #c9beae;
+    }
+    .qr-frame {
+      background: #ffffff;
+      padding: 15px;
+      border-radius: 18px;
+      border: 3px solid #e5c368;
+      box-shadow: 0 12px 32px rgba(212, 175, 55, 0.22);
+      margin-bottom: 18px;
+    }
+    .qr-box img,
+    .qr-box canvas {
+      display: block;
+      width: 210px;
+      height: 210px;
+    }
+    .scan-cta {
+      font-size: 0.84rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      color: #ffffff;
+      margin: 0 0 6px;
+    }
+    .scan-perks {
+      font-size: 0.7rem;
+      color: #f2d488;
+      letter-spacing: 0.05em;
+      margin: 0 0 16px;
+    }
+    .standee-divider {
+      width: 72%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.65), transparent);
+      margin-bottom: 12px;
+    }
+    .standee-addr {
+      margin: 0;
+      font-size: 0.68rem;
+      line-height: 1.5;
+      color: #b9ae9e;
+    }
+    .standee-url {
+      margin: 8px 0 0;
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: #f2d488;
+      word-break: break-all;
+    }
+    .card-actions {
+      width: 100%;
+      display: flex;
+      gap: 10px;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 10mm;
+      }
+      .controls,
+      .card-actions { display: none !important; }
+      .standees-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 12mm;
+      }
+      .standee {
+        box-shadow: none;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="controls">
+    <label for="baseUrlInput">Your Live Website Base URL (Same Website for Both Branches)</label>
+    <input type="url" id="baseUrlInput" value="https://vbros.in" placeholder="https://vbros.in or your Netlify URL" />
+    <div class="btn-row">
+      <button type="button" class="btn btn-gold" id="printBothBtn">Print Both Standees</button>
+      <a class="btn btn-outline" style="text-align:center;text-decoration:none;" href="./?branch=bhathubasti" target="_blank">Preview Bhathu Basti</a>
+      <a class="btn btn-outline" style="text-align:center;text-decoration:none;" href="./?branch=bambooflat" target="_blank">Preview Bambooflat</a>
+    </div>
+    <p class="tip">
+      Paste your live <strong>https://</strong> website URL above. Each QR code opens the <strong>exact same website</strong>, automatically switching address, Google Maps directions, Google Reviews, and WhatsApp message for that branch!
+    </p>
+  </div>
+
+  <div class="standees-grid">
+    <!-- ==================== BRANCH 1: BHATHU BASTI ==================== -->
+    <div class="standee-col">
+      <section class="standee" aria-label="V BRO'S Bhathu Basti QR Standee">
+        <span class="branch-pill">BHATHU BASTI BRANCH</span>
+        <h1 class="standee-brand">V BRO’S</h1>
+        <p class="standee-tag">WEAR YOUR CONFIDENCE.</p>
+
+        <div class="qr-frame">
+          <div id="qrBhathuBasti" class="qr-box"></div>
+        </div>
+
+        <p class="scan-cta">SCAN WITH PHONE CAMERA</p>
+        <p class="scan-perks">Google Reviews ★ · WhatsApp · Catalogue · Instagram</p>
+
+        <div class="standee-divider"></div>
+        <p class="standee-addr">
+          ATR Main Road, Bhathu Basti, Port Blair – 744105<br />
+          Open Daily: 8:30 AM – 9:30 PM · +91 89009 41410
+        </p>
+        <p class="standee-url" id="urlBhathuBasti"></p>
+      </section>
+      <div class="card-actions">
+        <button type="button" class="btn btn-outline" id="dlBhathuBtn">Download Bhathu Basti QR PNG</button>
+      </div>
+    </div>
+
+    <!-- ==================== BRANCH 2: BAMBOOFLAT ==================== -->
+    <div class="standee-col">
+      <section class="standee" aria-label="V BRO'S Bambooflat QR Standee">
+        <span class="branch-pill">BAMBOOFLAT BRANCH</span>
+        <h1 class="standee-brand">V BRO’S</h1>
+        <p class="standee-tag">WEAR YOUR CONFIDENCE.</p>
+
+        <div class="qr-frame">
+          <div id="qrBambooflat" class="qr-box"></div>
+        </div>
+
+        <p class="scan-cta">SCAN WITH PHONE CAMERA</p>
+        <p class="scan-perks">Google Reviews ★ · WhatsApp · Catalogue · Instagram</p>
+
+        <div class="standee-divider"></div>
+        <p class="standee-addr">
+          Near APWD Site Office, Bambooflat – 744107<br />
+          Open Daily: 8:30 AM – 9:30 PM · +91 89009 41410
+        </p>
+        <p class="standee-url" id="urlBambooflat"></p>
+      </section>
+      <div class="card-actions">
+        <button type="button" class="btn btn-outline" id="dlBambooBtn">Download Bambooflat QR PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const baseUrlInput = document.getElementById("baseUrlInput");
+    const qrBhathuEl = document.getElementById("qrBhathuBasti");
+    const qrBambooEl = document.getElementById("qrBambooflat");
+    const urlBhathuEl = document.getElementById("urlBhathuBasti");
+    const urlBambooEl = document.getElementById("urlBambooflat");
+
+    function normalizeBase(raw) {
+      let clean = (raw || "").trim() || "https://vbros.in";
+      clean = clean.replace(/\/+$/, "");
+      return clean;
+    }
+
+    function drawQR(container, url) {
+      container.innerHTML = "";
+      new QRCode(container, {
+        text: url,
+        width: 210,
+        height: 210,
+        colorDark: "#111111",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.H
+      });
+    }
+
+    function renderAll() {
+      const base = normalizeBase(baseUrlInput.value);
+      const bhathuUrl = base + "/?branch=bhathubasti";
+      const bambooUrl = base + "/?branch=bambooflat";
+
+      drawQR(qrBhathuEl, bhathuUrl);
+      drawQR(qrBambooEl, bambooUrl);
+      urlBhathuEl.textContent = bhathuUrl;
+      urlBambooEl.textContent = bambooUrl;
+    }
+
+    function downloadQR(container, filename) {
+      const canvas = container.querySelector("canvas");
+      const img = container.querySelector("img");
+      const dataUrl = canvas ? canvas.toDataURL("image/png") : img ? img.src : "";
+      if (!dataUrl) return;
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = filename;
+      a.click();
+    }
+
+    baseUrlInput.addEventListener("input", renderAll);
+    document.getElementById("printBothBtn").addEventListener("click", () => window.print());
+    document.getElementById("dlBhathuBtn").addEventListener("click", () =>
+      downloadQR(qrBhathuEl, "vbros-bhathu-basti-qr.png")
+    );
+    document.getElementById("dlBambooBtn").addEventListener("click", () =>
+      downloadQR(qrBambooEl, "vbros-bambooflat-qr.png")
+    );
+
+    renderAll();
+  </script>
+</body>
+</html>
