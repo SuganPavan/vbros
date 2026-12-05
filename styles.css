@@ -92,13 +92,13 @@ a {
   pointer-events: none;
 }
 
-/* 5-Act Tailored Shirt -> Silk Thread Whip -> V BRO'S Stage Canvas */
+/* Yahoo!-Style Bouncing Dot Stage Canvas (above logo wrap so bouncing gold dot is always visible) */
 .intro-stage-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 4;
+  z-index: 6;
   pointer-events: none;
   display: block;
 }
@@ -294,62 +294,57 @@ a {
   pointer-events: none;
 }
 
-/* V B R O ' S — Sharp Diagonal Kinetic Wipe Letter-by-Letter (Nike-inspired energy) */
+/* V B R O ' S — Yahoo!-Style Elastic Bouncing Pop Letter-by-Letter */
 .intro-brand-name {
   display: inline-flex;
   align-items: baseline;
   justify-content: center;
   font-family: var(--font-serif);
-  font-size: clamp(2.4rem, 9.2vw, 3.5rem);
+  font-size: clamp(2.5rem, 9.8vw, 3.8rem);
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.16em;
   line-height: 1.05;
 }
 
 .brand-char {
   display: inline-block;
+  transform-origin: center bottom;
   background: linear-gradient(180deg, #fff9e6 0%, #e7c66d 58%, #b38928 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   opacity: 0;
-  clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0 100%);
-  transform: translate3d(-14px, 18px, 0) skewX(-16deg) scale(0.92);
+  transform: translateY(28px) scale(0.4, 1.5);
 }
 
 .brand-space {
-  width: 0.32em;
+  width: 0.34em;
 }
 
-.intro-curtain.is-unveiled .brand-char {
-  animation: diagonalLetterSnap 0.42s calc(0.14s + var(--i) * 0.085s) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.brand-char.is-popped {
+  animation: yahooLetterPop 0.56s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
 }
 
-/* Fine Tailor Basting-Stitch Horizontal Rule */
+/* Fine Gold Underline Rule */
 .intro-stitch-rule {
-  width: 140px;
-  height: 1.5px;
+  width: 148px;
+  height: 2px;
   margin-top: 8px;
-  background: repeating-linear-gradient(
-    90deg,
-    rgba(242, 212, 136, 0.85) 0px,
-    rgba(242, 212, 136, 0.85) 7px,
-    transparent 7px,
-    transparent 12px
-  );
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #f2d488, transparent);
   transform: scaleX(0);
   opacity: 0;
   transition: opacity 0.65s ease;
 }
 
 .intro-curtain.is-unveiled .intro-stitch-rule {
-  animation: stitchRuleExpand 0.55s 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: stitchRuleExpand 0.52s 0.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .intro-company-sub {
   margin-top: 8px;
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: 0.82rem;
+  font-weight: 700;
   letter-spacing: 0.38em;
   color: var(--gold-bright);
   opacity: 0;
@@ -358,25 +353,26 @@ a {
 }
 
 .intro-curtain.is-unveiled .intro-company-sub {
-  animation: subReveal 0.65s 0.82s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: subReveal 0.6s 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-@keyframes diagonalLetterSnap {
+@keyframes yahooLetterPop {
   0% {
     opacity: 0;
-    clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0 100%);
-    transform: translate3d(-14px, 18px, 0) skewX(-16deg) scale(0.92);
+    transform: translateY(34px) scale(0.45, 1.55) rotate(-8deg);
   }
-  65% {
+  42% {
     opacity: 1;
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-    transform: translate3d(2px, -2px, 0) skewX(-4deg) scale(1.03);
-    filter: drop-shadow(0 0 14px rgba(242, 212, 136, 0.75));
+    transform: translateY(-14px) scale(1.18, 0.84) rotate(4deg);
+    filter: drop-shadow(0 0 18px rgba(242, 212, 136, 0.8));
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(4px) scale(0.94, 1.08) rotate(-2deg);
   }
   100% {
     opacity: 1;
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-    transform: translate3d(0, 0, 0) skewX(0deg) scale(1);
+    transform: translateY(0) scale(1, 1) rotate(0deg);
     filter: drop-shadow(0 0 0 rgba(242, 212, 136, 0));
   }
 }
@@ -1393,14 +1389,5 @@ a {
 
   .home-slide[data-slot="prev2"] {
     transform: translate3d(-138%, 4%, -220px) scale(0.66);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
   }
 }

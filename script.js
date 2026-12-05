@@ -492,10 +492,10 @@
     openModal(
       '<span class="modal-badge">VISIT IN PERSON</span>' +
         '<h3 class="modal-title" id="modalTitle">' +
-        escapeHtml(sr.title || "V BRO'S — Bhathu Basti") +
+        escapeHtml(sr.title || "V BRO'S Men's Wear — Bhathu Basti") +
         "</h3>" +
         '<p class="modal-subtitle">' +
-        escapeHtml(sr.note || "Men • Kids • Family Clothing Store") +
+        escapeHtml(sr.note || "Exclusive Men's Wear Store") +
         "</p>" +
         '<ul class="modal-list">' +
         "  <li><strong>Address:</strong> " +
@@ -619,11 +619,12 @@
   }
 
   // =========================================================================
-  // 5B. 5-ACT TAILORED SHIRT -> 4-PIECE PATTERN BURST -> SILK THREAD WHIP -> V BRO'S REVEAL
-  //     (Inspired by high-contrast kinetic vector logo animation, tailored for V BRO'S)
+  // 5B. YAHOO!-STYLE ELASTIC BOUNCING DOT -> LETTER-BY-LETTER V BRO'S POP -> MASCOT MORPH
   // =========================================================================
-  function runShirtToLogoAnimation(canvas, onLogoReveal, onComplete) {
-    if (!canvas || !canvas.getContext) {
+  function runYahooKineticReveal(canvas, introRing, onLogoReveal, onComplete) {
+    const charEls = Array.from(document.querySelectorAll(".intro-brand-name .brand-char"));
+    if (!canvas || !canvas.getContext || charEls.length === 0) {
+      charEls.forEach((el) => el.classList.add("is-popped"));
       if (onLogoReveal) onLogoReveal();
       if (onComplete) onComplete();
       return;
@@ -631,338 +632,219 @@
 
     const ctx = canvas.getContext("2d");
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    const W = window.innerWidth;
-    const H = window.innerHeight;
+    const W = window.innerWidth || document.documentElement.clientWidth || 390;
+    const H = window.innerHeight || document.documentElement.clientHeight || 844;
     canvas.width = Math.floor(W * dpr);
     canvas.height = Math.floor(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const cx = W / 2;
-    const cy = H / 2 - 28; // Aligned directly over the mascot ring center
-    const s = Math.min(W, H) < 520 ? 0.88 : 1.05;
+    // Measure exact target coordinates for each visible letter (V, B, R, O, ', S) + mascot ring
+    const letterTargets = charEls
+      .filter((el) => !el.classList.contains("brand-space"))
+      .map((el, idx, arr) => {
+        const r = el.getBoundingClientRect();
+        const fallbackX = W / 2 + (idx - (arr.length - 1) / 2) * 34;
+        const fallbackY = H / 2 + 54;
+        return {
+          el,
+          x: r.width > 0 && r.left > 0 ? r.left + r.width / 2 : fallbackX,
+          y: r.height > 0 && r.top > 0 ? r.top + r.height * 0.72 : fallbackY,
+          popped: false
+        };
+      });
 
-    const startTime = performance.now();
-    const T_INVERT = 680;      // Act 1 -> Act 2: Crisp white -> pitch black shatter cut
-    const T_WHIP_START = 920;  // Act 3: Silk thread whip curves begin
-    const T_LOGO_POP = 1560;   // Act 4: V BRO'S mascot logo snaps in + speed arcs
-    const T_END = 2280;        // Canvas finishes & clears cleanly
+    const ringRect = introRing ? introRing.getBoundingClientRect() : null;
+    const hasRingBox = ringRect && ringRect.width > 0 && ringRect.height > 0;
+    const ringCenter = {
+      x: hasRingBox ? ringRect.left + ringRect.width / 2 : W / 2,
+      y: hasRingBox ? ringRect.top + ringRect.height / 2 : H / 2 - 44,
+      r: introRing && introRing.offsetWidth > 0 ? introRing.offsetWidth / 2 : 63
+    };
 
-    let revealed = false;
+    // Waypoints: start above left -> bounce onto V -> B -> R -> O -> ' -> S -> leap into Mascot Ring!
+    const waypoints = [
+      { x: letterTargets[0].x - 70, y: letterTargets[0].y - 160, hopHeight: 0, letterIdx: -1 }
+    ];
+    letterTargets.forEach((lt, idx) => {
+      waypoints.push({
+        x: lt.x,
+        y: lt.y,
+        hopHeight: idx === 0 ? 45 : 78,
+        letterIdx: idx
+      });
+    });
+    // Final big heroic leap from 'S' straight into the center of the Mascot Medallion!
+    waypoints.push({
+      x: ringCenter.x,
+      y: ringCenter.y,
+      hopHeight: 135,
+      letterIdx: -2
+    });
 
-    function easeOutBack(t) {
-      const c1 = 1.7;
-      const c3 = c1 + 1;
-      return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
-    }
+    const hopDuration = 235; // Snappy elastic Yahoo bounce cadence
+    const finalLeapDuration = 420;
+    const burstDuration = 520;
+    const totalBounceMs = (waypoints.length - 2) * hopDuration + finalLeapDuration;
 
-    function easeOutCubic(t) {
-      return 1 - Math.pow(1 - t, 3);
-    }
+    const sparks = [];
+    const trail = [];
+    let logoRevealed = false;
+    let startTime = null; // Set on the FIRST painted frame so cold-load pauses never skip the animation
 
-    function easeInOutCubic(t) {
-      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-    }
-
-    // Draw bold high-contrast graphic Tailored Dress Shirt (Act 1)
-    function drawGraphicShirt(x, y, scale, rot, fillCol, negCol) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(rot);
-      ctx.scale(scale, scale);
-
-      // Main Shirt Silhouette (Crisp collar, broad shoulders, rolled sleeves, tailored waist)
-      ctx.fillStyle = fillCol;
-      ctx.beginPath();
-      ctx.moveTo(-26, -72);  // Left collar base
-      ctx.lineTo(-78, -56);  // Left shoulder
-      ctx.lineTo(-108, 4);   // Left outer sleeve
-      ctx.lineTo(-76, 22);   // Left cuff inner
-      ctx.lineTo(-58, -14);  // Left underarm
-      ctx.lineTo(-54, 78);   // Left hem
-      ctx.quadraticCurveTo(0, 88, 54, 78); // Tailored curved bottom hem
-      ctx.lineTo(58, -14);   // Right underarm
-      ctx.lineTo(76, 22);    // Right cuff inner
-      ctx.lineTo(108, 4);    // Right outer sleeve
-      ctx.lineTo(78, -56);   // Right shoulder
-      ctx.lineTo(26, -72);   // Right collar base
-      ctx.closePath();
-      ctx.fill();
-
-      // Negative-space Tailoring Details (Collar wings, V-notch, button placket, pocket, cuffs)
-      ctx.strokeStyle = negCol;
-      ctx.fillStyle = negCol;
-      ctx.lineWidth = 3.2;
-      ctx.lineJoin = "round";
-      ctx.lineCap = "round";
-
-      // Sharp V-collar opening
-      ctx.beginPath();
-      ctx.moveTo(-24, -72);
-      ctx.lineTo(0, -40);
-      ctx.lineTo(24, -72);
-      ctx.closePath();
-      ctx.fill();
-
-      // Collar lapels
-      ctx.beginPath();
-      ctx.moveTo(-26, -70);
-      ctx.lineTo(-34, -44);
-      ctx.lineTo(-6, -34);
-      ctx.moveTo(26, -70);
-      ctx.lineTo(34, -44);
-      ctx.lineTo(6, -34);
-      ctx.stroke();
-
-      // Center button placket line & 4 crisp buttons
-      ctx.beginPath();
-      ctx.moveTo(0, -34);
-      ctx.lineTo(0, 74);
-      ctx.stroke();
-      for (let b = 0; b < 4; b++) {
-        ctx.beginPath();
-        ctx.arc(0, -16 + b * 24, 3.2, 0, Math.PI * 2);
-        ctx.fill();
+    function spawnSparks(x, y, count, speed) {
+      for (let i = 0; i < count; i++) {
+        const ang = (i / count) * Math.PI * 2 + Math.random() * 0.4;
+        const v = speed * (0.65 + Math.random() * 0.55);
+        sparks.push({
+          x,
+          y,
+          vx: Math.cos(ang) * v,
+          vy: Math.sin(ang) * v,
+          life: 1,
+          size: 2.2 + Math.random() * 2.4
+        });
       }
-
-      // Tailored chest pocket on left chest
-      ctx.beginPath();
-      ctx.moveTo(16, -24);
-      ctx.lineTo(42, -24);
-      ctx.lineTo(42, 4);
-      ctx.lineTo(29, 12);
-      ctx.lineTo(16, 4);
-      ctx.closePath();
-      ctx.stroke();
-
-      // Rolled sleeve cuff lines
-      ctx.beginPath();
-      ctx.moveTo(-101, -2);
-      ctx.lineTo(-74, 13);
-      ctx.moveTo(101, -2);
-      ctx.lineTo(74, 13);
-      ctx.stroke();
-
-      ctx.restore();
-    }
-
-    // Draw 4 tailor pattern-piece fragments bursting outward (Act 2)
-    function drawPatternPiece(pieceIdx, px, py, rot, sc, alpha) {
-      ctx.save();
-      ctx.translate(px, py);
-      ctx.rotate(rot);
-      ctx.scale(sc, sc);
-      ctx.globalAlpha = alpha;
-      ctx.fillStyle = pieceIdx % 2 === 0 ? "#FAF8F4" : "#E7C66D";
-
-      ctx.beginPath();
-      if (pieceIdx === 0) {
-        // Left sleeve pattern panel
-        ctx.moveTo(-16, -28);
-        ctx.lineTo(-46, 16);
-        ctx.lineTo(-14, 34);
-        ctx.lineTo(8, -8);
-      } else if (pieceIdx === 1) {
-        // Right sleeve pattern panel
-        ctx.moveTo(16, -28);
-        ctx.lineTo(46, 16);
-        ctx.lineTo(14, 34);
-        ctx.lineTo(-8, -8);
-      } else if (pieceIdx === 2) {
-        // Collar / yoke top panel
-        ctx.moveTo(-42, -12);
-        ctx.lineTo(42, -12);
-        ctx.lineTo(26, 22);
-        ctx.lineTo(0, 6);
-        ctx.lineTo(-26, 22);
-      } else {
-        // Torso / hem pattern panel
-        ctx.moveTo(-36, -26);
-        ctx.lineTo(36, -26);
-        ctx.lineTo(32, 32);
-        ctx.quadraticCurveTo(0, 40, -32, 32);
-      }
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-    }
-
-    // Draw sweeping 2D cel-animated silk thread ribbon (Act 3)
-    function drawWhipRibbon(progress, angleOffset, color, width, radiusScale) {
-      if (progress <= 0 || progress >= 1) return;
-      const head = progress;
-      const tail = Math.max(0, progress - 0.36);
-      const segments = 26;
-
-      ctx.save();
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.strokeStyle = color;
-      ctx.shadowColor = color;
-      ctx.shadowBlur = 12;
-
-      for (let i = 0; i < segments; i++) {
-        const f0 = tail + ((head - tail) * i) / segments;
-        const f1 = tail + ((head - tail) * (i + 1)) / segments;
-        const taper = Math.sin((i / segments) * Math.PI);
-
-        const r0 = (1 - easeInOutCubic(f0)) * 220 * radiusScale + 42 * s;
-        const r1 = (1 - easeInOutCubic(f1)) * 220 * radiusScale + 42 * s;
-        const a0 = angleOffset + f0 * Math.PI * 2.35;
-        const a1 = angleOffset + f1 * Math.PI * 2.35;
-
-        ctx.beginPath();
-        ctx.moveTo(cx + Math.cos(a0) * r0, cy + Math.sin(a0) * r0 * 0.88);
-        ctx.lineTo(cx + Math.cos(a1) * r1, cy + Math.sin(a1) * r1 * 0.88);
-        ctx.lineWidth = Math.max(1, width * taper * (1 - progress * 0.25));
-        ctx.globalAlpha = Math.min(1, taper * 1.25) * (1 - Math.max(0, progress - 0.78) * 4.5);
-        ctx.stroke();
-      }
-
-      // Tiny trailing spark dot
-      const dotR = (1 - easeInOutCubic(head)) * 220 * radiusScale + 54 * s;
-      const dotA = angleOffset + head * Math.PI * 2.35 - 0.22;
-      ctx.fillStyle = color;
-      ctx.globalAlpha = 0.85 * (1 - progress);
-      ctx.beginPath();
-      ctx.arc(cx + Math.cos(dotA) * dotR, cy + Math.sin(dotA) * dotR * 0.88, 3.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
     }
 
     function drawFrame(now) {
+      if (startTime === null) startTime = now;
       const elapsed = now - startTime;
       ctx.clearRect(0, 0, W, H);
 
-      // ---------------- ACT 1: CRISP IVORY WHITE + SHIRT DROP-IN ----------------
-      if (elapsed < T_INVERT) {
-        ctx.fillStyle = "#FAF8F4";
-        ctx.fillRect(0, 0, W, H);
+      // Determine current bounce segment
+      const letterPhaseMs = (waypoints.length - 2) * hopDuration;
+      let dotX = ringCenter.x;
+      let dotY = ringCenter.y;
+      let scaleX = 1;
+      let scaleY = 1;
+      let dotRadius = 11;
+      let showDot = true;
 
-        const dropP = Math.min(elapsed / 420, 1);
-        const yPos = -140 + easeOutBack(dropP) * (cy + 140);
-        const tilt = (1 - easeOutCubic(dropP)) * -0.18 + Math.sin(dropP * Math.PI) * 0.05;
+      if (elapsed < letterPhaseMs) {
+        const segIdx = Math.min(Math.floor(elapsed / hopDuration), waypoints.length - 3);
+        const segT = (elapsed - segIdx * hopDuration) / hopDuration;
+        const from = waypoints[segIdx];
+        const to = waypoints[segIdx + 1];
 
-        // Vertical motion ticks trailing the falling shirt
-        if (dropP < 0.82) {
-          ctx.save();
-          ctx.strokeStyle = "#111111";
-          ctx.lineWidth = 2.4;
-          ctx.lineCap = "round";
-          const tickAlpha = 1 - dropP / 0.82;
-          ctx.globalAlpha = tickAlpha;
-          [-56, 0, 56].forEach((dx, idx) => {
-            const ty = yPos - 98 * s - idx * 14;
-            ctx.beginPath();
-            ctx.moveTo(cx + dx * s, ty);
-            ctx.lineTo(cx + dx * s, ty - 26 * s);
-            ctx.stroke();
-          });
-          ctx.restore();
+        dotX = from.x + (to.x - from.x) * segT;
+        const linearY = from.y + (to.y - from.y) * segT;
+        const arcY = -Math.sin(segT * Math.PI) * to.hopHeight;
+        dotY = linearY + arcY;
+
+        // Elastic squash at impact, stretch mid-air (classic Yahoo! rubber physics)
+        if (segT > 0.84) {
+          scaleX = 1.38;
+          scaleY = 0.68;
+        } else if (segT < 0.16) {
+          scaleX = 0.78;
+          scaleY = 1.32;
+        } else {
+          scaleX = 0.94;
+          scaleY = 1.08;
         }
 
-        // Anticipation stitch ticks beneath the shirt hem right before invert cut
-        if (elapsed > 460) {
-          const antP = Math.min((elapsed - 460) / 180, 1);
-          ctx.save();
-          ctx.strokeStyle = "#111111";
-          ctx.lineWidth = 2.6;
-          ctx.lineCap = "round";
-          ctx.globalAlpha = Math.sin(antP * Math.PI);
-          [-38, 0, 38].forEach((dx) => {
-            ctx.beginPath();
-            ctx.moveTo(cx + dx * s, cy + 92 * s);
-            ctx.lineTo(cx + dx * s, cy + (104 + antP * 10) * s);
-            ctx.stroke();
-          });
-          ctx.restore();
+        // Pop the letter right as the bouncing dot strikes it!
+        if (segT >= 0.85 && to.letterIdx >= 0 && !letterTargets[to.letterIdx].popped) {
+          const lt = letterTargets[to.letterIdx];
+          lt.popped = true;
+          lt.el.classList.add("is-popped");
+          spawnSparks(lt.x, lt.y, 7, 3.2);
         }
-
-        drawGraphicShirt(cx, yPos, s * (elapsed > 540 ? 1 + ((elapsed - 540) / 140) * 0.06 : 1), tilt, "#111111", "#FAF8F4");
-      }
-
-      // ---------------- ACT 2: INVERT TO BLACK + 4-PIECE PATTERN BURST ----------------
-      if (elapsed >= T_INVERT && elapsed < T_LOGO_POP + 120) {
-        const burstP = Math.min((elapsed - T_INVERT) / 560, 1);
-        const easeB = easeOutCubic(burstP);
-
-        const vectors = [
-          { vx: -175 * s, vy: -35 * s, rot: -1.3 },
-          { vx: 175 * s, vy: -35 * s, rot: 1.3 },
-          { vx: -20 * s, vy: -165 * s, rot: -0.9 },
-          { vx: 20 * s, vy: 165 * s, rot: 0.9 }
-        ];
-
-        vectors.forEach((v, idx) => {
-          const px = cx + v.vx * easeB;
-          const py = cy + v.vy * easeB;
-          const sc = s * (1 - burstP * 0.72);
-          const alpha = Math.max(0, 1 - burstP * 1.15);
-          if (alpha > 0.01) {
-            drawPatternPiece(idx, px, py, v.rot * easeB, sc, alpha);
+      } else if (elapsed < totalBounceMs) {
+        // Ensure all letters popped
+        letterTargets.forEach((lt) => {
+          if (!lt.popped) {
+            lt.popped = true;
+            lt.el.classList.add("is-popped");
           }
         });
 
-        // Radial kinetic stitch dashes on the shatter cut
-        if (burstP < 0.7) {
-          ctx.save();
-          ctx.strokeStyle = "#F2D488";
-          ctx.lineWidth = 2.2;
-          ctx.lineCap = "round";
-          ctx.globalAlpha = 1 - burstP / 0.7;
-          for (let d = 0; d < 8; d++) {
-            const ang = (d / 8) * Math.PI * 2 + 0.25;
-            const r1 = (46 + easeB * 120) * s;
-            const r2 = r1 + 22 * s * (1 - burstP);
-            ctx.beginPath();
-            ctx.moveTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
-            ctx.lineTo(cx + Math.cos(ang) * r2, cy + Math.sin(ang) * r2);
-            ctx.stroke();
-          }
-          ctx.restore();
-        }
-      }
+        // Heroic final leap from 'S' into the Mascot Medallion center
+        const t = (elapsed - letterPhaseMs) / finalLeapDuration;
+        const from = waypoints[waypoints.length - 2];
+        const to = waypoints[waypoints.length - 1];
+        const easeT = 1 - Math.pow(1 - t, 3);
 
-      // ---------------- ACT 3: CEL-ANIMATED SILK THREAD WHIP CURVES ----------------
-      if (elapsed >= T_WHIP_START && elapsed < T_LOGO_POP + 340) {
-        const wP = (elapsed - T_WHIP_START) / 860;
-        drawWhipRibbon(wP, -0.4, "#FAF8F4", 9 * s, 1.0);
-        drawWhipRibbon(wP - 0.08, 2.5, "#E7C66D", 7 * s, 0.92);
-        drawWhipRibbon(wP - 0.14, 1.1, "#FFF4D2", 4.5 * s, 1.12);
-      }
-
-      // ---------------- ACT 4: V BRO'S MASCOT SNAP-IN + 3 SPEED/STITCH ARCS ----------------
-      if (elapsed >= T_LOGO_POP) {
-        if (!revealed) {
-          revealed = true;
+        dotX = from.x + (to.x - from.x) * easeT;
+        dotY = from.y + (to.y - from.y) * easeT - Math.sin(t * Math.PI) * to.hopHeight;
+        // Morph dot smoothly upward in size as it lands into the gold medallion
+        dotRadius = 11 + easeT * (ringCenter.r * 0.78 - 11);
+        scaleX = 1 + Math.sin(t * Math.PI) * 0.18;
+        scaleY = 1 - Math.sin(t * Math.PI) * 0.12;
+      } else {
+        // Pop into the real V BRO'S Mascot Medallion + celebratory gold ring burst!
+        showDot = false;
+        if (!logoRevealed) {
+          logoRevealed = true;
+          spawnSparks(ringCenter.x, ringCenter.y, 16, 5.4);
           if (onLogoReveal) onLogoReveal();
         }
 
-        const arcP = Math.min((elapsed - T_LOGO_POP) / 620, 1);
-        if (arcP < 1) {
-          const easeA = easeOutCubic(arcP);
-          ctx.save();
-          ctx.lineCap = "round";
-          const radii = [76, 86, 96];
-          radii.forEach((r, idx) => {
-            const startAng = -Math.PI * 0.78 + easeA * 1.1 + idx * 0.22;
-            const sweep = (1 - arcP) * 1.35;
-            ctx.beginPath();
-            ctx.arc(cx, cy, r * s, startAng, startAng + sweep);
-            ctx.strokeStyle = idx === 1 ? "#F2D488" : "#FAF8F4";
-            ctx.lineWidth = (2.8 - idx * 0.6);
-            ctx.globalAlpha = (1 - arcP) * 0.9;
-            ctx.stroke();
-
-            // Mirror speed arc on opposite side
-            ctx.beginPath();
-            ctx.arc(cx, cy, r * s, startAng + Math.PI, startAng + Math.PI + sweep);
-            ctx.stroke();
-          });
-          ctx.restore();
-        }
+        const burstT = Math.min((elapsed - totalBounceMs) / burstDuration, 1);
+        const ringR = ringCenter.r + burstT * 62;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(ringCenter.x, ringCenter.y, ringR, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(242, 212, 136, " + ((1 - burstT) * 0.85).toFixed(3) + ")";
+        ctx.lineWidth = Math.max(0.8, 3.5 * (1 - burstT));
+        ctx.stroke();
+        ctx.restore();
       }
 
-      if (elapsed < T_END) {
+      // Draw smooth golden motion trail behind the bouncing dot
+      if (showDot) {
+        trail.push({ x: dotX, y: dotY, r: dotRadius });
+        if (trail.length > 9) trail.shift();
+
+        for (let i = 0; i < trail.length - 1; i++) {
+          const frac = (i + 1) / trail.length;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(trail[i].x, trail[i].y, trail[i].r * frac * 0.75, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(242, 212, 136, " + (frac * 0.28).toFixed(3) + ")";
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Draw luminous champagne-gold bouncing dot
+        ctx.save();
+        ctx.translate(dotX, dotY);
+        ctx.scale(scaleX, scaleY);
+        const grad = ctx.createRadialGradient(-dotRadius * 0.3, -dotRadius * 0.3, 1, 0, 0, dotRadius);
+        grad.addColorStop(0, "#fff8e0");
+        grad.addColorStop(0.55, "#e7c66d");
+        grad.addColorStop(1, "#b88924");
+        ctx.fillStyle = grad;
+        ctx.shadowColor = "rgba(242, 212, 136, 0.85)";
+        ctx.shadowBlur = 18;
+        ctx.beginPath();
+        ctx.arc(0, 0, dotRadius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Update & draw kinetic gold sparks
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const sp = sparks[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.vx *= 0.94;
+        sp.vy *= 0.94;
+        sp.life -= 0.036;
+        if (sp.life <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = sp.life;
+        ctx.fillStyle = "#fff1c2";
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.size * sp.life, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      if (elapsed < totalBounceMs + burstDuration) {
         requestAnimationFrame(drawFrame);
       } else {
         ctx.clearRect(0, 0, W, H);
@@ -978,62 +860,60 @@
     const curtain = document.getElementById("introCurtain");
     if (!curtain) return;
 
-    const prefersReduced =
-      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) {
-      curtain.remove();
-      return;
-    }
-
     const stageCanvas = document.getElementById("introStageCanvas");
     const introRing = document.getElementById("introMascotRing");
     const targetBadge = document.querySelector(".hero-brand .mascot-badge");
 
-    // 1. Run 5-Act Tailored Shirt -> 4-Piece Pattern Burst -> Silk Thread Whip -> V BRO'S Mascot Reveal
-    runShirtToLogoAnimation(
-      stageCanvas,
-      () => {
-        curtain.classList.add("is-unveiled");
-        setTimeout(() => {
-          curtain.classList.add("is-twirling");
-          playNattamaiDoubleTwirl();
-        }, 260);
-      },
-      () => {
-        // 2. Hold briefly so V BRO'S + FAMILY STORE + mustache twirl shine, then slowly glide logo to top-center
-        setTimeout(() => {
-          if (introRing && targetBadge) {
-            const fromRect = introRing.getBoundingClientRect();
-            const toRect = targetBadge.getBoundingClientRect();
-            const scale = toRect.width / Math.max(fromRect.width, 1);
-
-            const fromCenterY = fromRect.top + fromRect.height / 2;
-            const toCenterY = toRect.top + toRect.height / 2;
-            const deltaY = toCenterY - fromCenterY;
-
-            curtain.classList.add("is-docking");
-            requestAnimationFrame(() => {
-              introRing.style.transform =
-                "translate3d(0, " +
-                Math.round(deltaY) +
-                "px, 0) scale(" +
-                scale.toFixed(3) +
-                ")";
-            });
-          } else {
-            curtain.classList.add("is-docking");
-          }
-
-          // 3. Seamlessly hand off to the animated top-center logo once docked
-          setTimeout(() => {
-            curtain.classList.add("is-hidden");
+    // Wait 2 paint frames so cold-load CSS layout & viewport dimensions are 100% settled
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        runYahooKineticReveal(
+          stageCanvas,
+          introRing,
+          () => {
+            curtain.classList.add("is-unveiled");
             setTimeout(() => {
-              curtain.remove();
-            }, 600);
-          }, 2220);
-        }, 1250);
-      }
-    );
+              curtain.classList.add("is-twirling");
+              playNattamaiDoubleTwirl();
+            }, 200);
+          },
+          () => {
+            // 2. Hold briefly so V BRO'S + MEN'S WEAR + mustache twirl shine, then slowly glide logo to top-center
+            setTimeout(() => {
+              if (introRing && targetBadge) {
+                const fromRect = introRing.getBoundingClientRect();
+                const toRect = targetBadge.getBoundingClientRect();
+                const scale = toRect.width / Math.max(fromRect.width, 1);
+
+                const fromCenterY = fromRect.top + fromRect.height / 2;
+                const toCenterY = toRect.top + toRect.height / 2;
+                const deltaY = toCenterY - fromCenterY;
+
+                curtain.classList.add("is-docking");
+                requestAnimationFrame(() => {
+                  introRing.style.transform =
+                    "translate3d(0, " +
+                    Math.round(deltaY) +
+                    "px, 0) scale(" +
+                    scale.toFixed(3) +
+                    ")";
+                });
+              } else {
+                curtain.classList.add("is-docking");
+              }
+
+              // 3. Seamlessly hand off to the animated top-center logo once docked
+              setTimeout(() => {
+                curtain.classList.add("is-hidden");
+                setTimeout(() => {
+                  curtain.remove();
+                }, 600);
+              }, 2220);
+            }, 1250);
+          }
+        );
+      });
+    });
   }
 
   // =========================================================================
