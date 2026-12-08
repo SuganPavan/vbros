@@ -54,15 +54,13 @@ export default async function handler(req, res) {
   // Always serve fresh data for live uploads
   res.setHeader("Cache-Control", "no-store, max-age=0");
 
-  // If Vercel Blob isn't connected yet, return an empty list gracefully on GET
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
-    if (req.method === "GET") {
-      return res.status(200).json({ looks: [], configured: false });
-    }
-    return res.status(503).json({
-      error:
-        "Vercel Blob storage is not connected yet. In Vercel Dashboard -> Storage -> Create Blob Store -> Connect to this project, then redeploy."
-    });
+  // Support both classic BLOB_READ_WRITE_TOKEN and newer Vercel Blob OIDC (BLOB_STORE_ID)
+  const hasBlobEnv = Boolean(
+    process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID
+  );
+
+  if (!hasBlobEnv && req.method === "GET") {
+    return res.status(200).json({ looks: [], hiddenDefaults: [], configured: false });
   }
 
   try {
