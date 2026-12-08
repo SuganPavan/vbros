@@ -252,6 +252,11 @@
       <label for="captionInput">Outfit Caption</label>
       <input type="text" id="captionInput" maxlength="80" placeholder="e.g. Olive Linen Overshirt + Cream Chinos" />
 
+      <label style="display:flex;align-items:center;gap:10px;text-transform:none;letter-spacing:0.03em;font-size:0.78rem;color:#f6e0a8;margin-bottom:16px;cursor:pointer;">
+        <input type="checkbox" id="tryOnToggle" style="width:18px;height:18px;accent-color:#d4af37;margin:0;" />
+        <span>✨ Auto-Dress on Male Studio Model (AI Virtual Try-On)</span>
+      </label>
+
       <button type="button" class="btn-primary" id="uploadBtn">UPLOAD TO LIVE WEBSITE</button>
       <p class="status" id="statusMsg"></p>
     </section>
@@ -279,6 +284,7 @@
     const dropzone = document.getElementById("dropzone");
     const previewImg = document.getElementById("previewImg");
     const captionInput = document.getElementById("captionInput");
+    const tryOnToggle = document.getElementById("tryOnToggle");
     const uploadBtn = document.getElementById("uploadBtn");
     const statusMsg = document.getElementById("statusMsg");
     const liveLooksContainer = document.getElementById("liveLooksContainer");
@@ -381,9 +387,15 @@
         return;
       }
 
+      const useTryOn = Boolean(tryOnToggle && tryOnToggle.checked);
       sessionStorage.setItem("vbros_admin_pass", password);
       uploadBtn.disabled = true;
-      setStatus("Uploading to V BRO’S live site…", "");
+      setStatus(
+        useTryOn
+          ? "✨ Dressing male studio model in your shirt (takes ~8–12s)…"
+          : "Uploading to V BRO’S live site…",
+        ""
+      );
 
       try {
         const res = await fetch("/api/looks", {
@@ -395,7 +407,8 @@
           body: JSON.stringify({
             imageBase64: compressedBase64,
             contentType: "image/jpeg",
-            caption: captionInput.value.trim() || "New Arrival — V BRO'S Men's Wear"
+            caption: captionInput.value.trim() || "New Arrival — V BRO'S Men's Wear",
+            tryOnModel: useTryOn
           })
         });
 

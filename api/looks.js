@@ -12,6 +12,69 @@ function getBlobToken() {
   return key ? process.env[key] : undefined;
 }
 
+/**
+ * AI Virtual Try-On: Dresses a photorealistic Indian male studio model in the exact uploaded shirt
+ * using Google Gemini Image Generation API (requires GEMINI_API_KEY env var in Vercel).
+ */
+async function generateModelWearingShirt(base64Data, mimeType, caption) {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    throw new Error(
+      "GEMINI_API_KEY is not set in Vercel Environment Variables. Add your free key from aistudio.google.com/apikey, or uncheck 'Dress on Studio Model' to upload the original photo."
+    );
+  }
+
+  const prompt =
+    "Create a photorealistic, high-fashion full-body vertical 3:4 studio lookbook photograph of a handsome young Indian male fashion model standing in a relaxed, confident pose (head to toe including footwear) against a clean minimalist warm light-grey seamless studio backdrop with soft natural editorial lighting. " +
+    "The model MUST wear the EXACT shirt shown in the reference image — faithfully preserving its exact color, fabric texture, pattern, buttons, collar, sleeves, and any graphic print. " +
+    (caption ? "Outfit styling context: " + caption + ". " : "") +
+    "Pair the shirt with well-fitted complementary men's trousers or denim jeans and clean minimalist sneakers. Crisp real fabric folds, realistic skin and lighting, no text overlays, no watermarks.";
+
+  const model = process.env.GEMINI_IMAGE_MODEL || "gemini-2.5-flash-image";
+  const endpoint =
+    "https://generativelanguage.googleapis.com/v1beta/models/" +
+    encodeURIComponent(model) +
+    ":generateContent?key=" +
+    encodeURIComponent(apiKey);
+
+  const resp = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [
+        {
+          parts: [
+            { text: prompt },
+            { inline_data: { mime_type: mimeType, data: base64Data } }
+          ]
+        }
+      ],
+      generationConfig: {
+        responseModalities: ["IMAGE"]
+      }
+    })
+  });
+
+  const json = await resp.json();
+  if (!resp.ok) {
+    throw new Error(json?.error?.message || "Gemini image generation failed (" + resp.status + ").");
+  }
+
+  const parts = json?.candidates?.[0]?.content?.parts || [];
+  const imgPart = parts.find((p) => p.inlineData?.data || p.inline_data?.data);
+  const outData = imgPart?.inlineData?.data || imgPart?.inline_data?.data;
+  const outMime = imgPart?.inlineData?.mimeType || imgPart?.inline_data?.mime_type || "image/jpeg";
+
+  if (!outData) {
+    throw new Error("AI model did not return an image. Please try another shirt photo.");
+  }
+
+  return {
+    buffer: Buffer.from(outData, "base64"),
+    mime: outMime
+  };
+}
+
 async function readHiddenDefaults(token) {
   try {
     const { blobs } = await list({ prefix: HIDDEN_BLOB_PATH, token });
@@ -96,25 +159,32 @@ export default async function handler(req, res) {
       }
 
       const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
-      const { imageBase64, contentType, caption } = body;
+      const { imageBase64, contentType, caption, tryOnModel } = body;
 
       if (!imageBase64 || typeof imageBase64 !== "string") {
         return res.status(400).json({ error: "Missing image data." });
       }
 
       const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
-      const mime = allowedTypes.includes(contentType) ? contentType : "image/jpeg";
-      const ext = mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg";
+      let mime = allowedTypes.includes(contentType) ? contentType : "image/jpeg";
 
       const base64Data = imageBase64.includes(",")
         ? imageBase64.split(",")[1]
         : imageBase64;
-      const buffer = Buffer.from(base64Data, "base64");
+      let buffer = Buffer.from(base64Data, "base64");
 
       if (buffer.length > 4 * 1024 * 1024) {
         return res.status(413).json({ error: "Image too large (max 4 MB)." });
       }
 
+      // If "Dress on Studio Model" is enabled, transform the uploaded shirt into a full-body male model photo
+      if (tryOnModel) {
+        const generated = await generateModelWearingShirt(base64Data, mime, caption);
+        buffer = generated.buffer;
+        mime = generated.mime;
+      }
+
+      const ext = mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg";
       const slug = encodeCaptionSlug(caption);
       const pathname = PREFIX + Date.now() + "__" + slug + "." + ext;
 
