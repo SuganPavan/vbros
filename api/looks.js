@@ -1,4 +1,6 @@
 import { put, list, del } from "@vercel/blob";
+import fs from "node:fs";
+import path from "node:path";
 
 const PREFIX = "looks/";
 const HIDDEN_BLOB_PATH = "looks/hidden-defaults.json";
@@ -13,22 +15,49 @@ function getBlobToken() {
 }
 
 /**
- * AI Virtual Try-On: Dresses a photorealistic Indian male studio model in the exact uploaded shirt
- * using Google Gemini Image Generation API (requires GEMINI_API_KEY env var in Vercel).
+ * AI Virtual Try-On: Dresses the EXACT existing male studio model (assets/hero_men.png)
+ * in the newly uploaded shirt using Google Gemini Image Generation API.
  */
 async function generateModelWearingShirt(base64Data, mimeType, caption) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     throw new Error(
-      "GEMINI_API_KEY is not set in Vercel Environment Variables. Add your free key from aistudio.google.com/apikey, or uncheck 'Dress on Studio Model' to upload the original photo."
+      "GEMINI_API_KEY is not set in Vercel Environment Variables. Add your key from aistudio.google.com/api-keys, redeploy, and try again."
     );
   }
 
-  const prompt =
-    "Create a photorealistic, high-fashion full-body vertical 3:4 studio lookbook photograph of a handsome young Indian male fashion model standing in a relaxed, confident pose (head to toe including footwear) against a clean minimalist warm light-grey seamless studio backdrop with soft natural editorial lighting. " +
-    "The model MUST wear the EXACT shirt shown in the reference image — faithfully preserving its exact color, fabric texture, pattern, buttons, collar, sleeves, and any graphic print. " +
-    (caption ? "Outfit styling context: " + caption + ". " : "") +
-    "Pair the shirt with well-fitted complementary men's trousers or denim jeans and clean minimalist sneakers. Crisp real fabric folds, realistic skin and lighting, no text overlays, no watermarks.";
+  // Load the exact existing male model photo (assets/hero_men.png) so every shirt wears on the SAME man
+  let baseModelBase64 = null;
+  try {
+    const modelPath = path.join(process.cwd(), "assets", "hero_men.png");
+    if (fs.existsSync(modelPath)) {
+      baseModelBase64 = fs.readFileSync(modelPath).toString("base64");
+    }
+  } catch (_) {}
+
+  const parts = [];
+
+  if (baseModelBase64) {
+    parts.push({
+      text:
+        "VIRTUAL TRY-ON TASK: Image 1 is our male studio fashion model. Image 2 is a new shirt from our men's wear store. " +
+        "Generate a single photorealistic full-body vertical 3:4 studio photograph of the EXACT SAME MAN from Image 1 (keep his exact face, hair, body, standing pose, denim jeans, shoes, and clean grey studio background), " +
+        "but REPLACE ONLY his shirt with the EXACT shirt from Image 2 — faithfully preserving the exact color, fabric texture, pattern, buttons, collar, sleeves, and any graphic print of Image 2's shirt with realistic natural folds and studio lighting. " +
+        (caption ? "Styling note: " + caption + ". " : "") +
+        "Do NOT return just a flat shirt — the output MUST show the full-body man wearing the shirt. No text overlays, no watermarks."
+    });
+    parts.push({ inline_data: { mime_type: "image/png", data: baseModelBase64 } });
+    parts.push({ inline_data: { mime_type: mimeType, data: base64Data } });
+  } else {
+    parts.push({
+      text:
+        "Create a photorealistic full-body vertical 3:4 studio menswear lookbook photograph of a handsome young Indian male fashion model standing head-to-toe against a clean warm light-grey studio backdrop, " +
+        "wearing the EXACT shirt shown in this reference image (preserving its exact color, fabric texture, pattern, collar, sleeves, and print), paired with tailored trousers/denim and clean sneakers. " +
+        (caption ? "Outfit styling context: " + caption + ". " : "") +
+        "No text overlays, no watermarks."
+    });
+    parts.push({ inline_data: { mime_type: mimeType, data: base64Data } });
+  }
 
   const model = process.env.GEMINI_IMAGE_MODEL || "gemini-2.5-flash-image";
   const endpoint =
@@ -41,14 +70,7 @@ async function generateModelWearingShirt(base64Data, mimeType, caption) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      contents: [
-        {
-          parts: [
-            { text: prompt },
-            { inline_data: { mime_type: mimeType, data: base64Data } }
-          ]
-        }
-      ],
+      contents: [{ parts }],
       generationConfig: {
         responseModalities: ["IMAGE"]
       }
@@ -60,8 +82,8 @@ async function generateModelWearingShirt(base64Data, mimeType, caption) {
     throw new Error(json?.error?.message || "Gemini image generation failed (" + resp.status + ").");
   }
 
-  const parts = json?.candidates?.[0]?.content?.parts || [];
-  const imgPart = parts.find((p) => p.inlineData?.data || p.inline_data?.data);
+  const outParts = json?.candidates?.[0]?.content?.parts || [];
+  const imgPart = outParts.find((p) => p.inlineData?.data || p.inline_data?.data);
   const outData = imgPart?.inlineData?.data || imgPart?.inline_data?.data;
   const outMime = imgPart?.inlineData?.mimeType || imgPart?.inline_data?.mime_type || "image/jpeg";
 
