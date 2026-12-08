@@ -3,9 +3,18 @@ import { put, list, del } from "@vercel/blob";
 const PREFIX = "looks/";
 const HIDDEN_BLOB_PATH = "looks/hidden-defaults.json";
 
-async function readHiddenDefaults() {
+function getBlobToken() {
+  if (process.env.BLOB_READ_WRITE_TOKEN) return process.env.BLOB_READ_WRITE_TOKEN;
+  // Also support custom-prefixed Vercel Blob tokens (e.g., VBROS_BLOB_READ_WRITE_TOKEN)
+  const key = Object.keys(process.env).find(
+    (k) => k.endsWith("_READ_WRITE_TOKEN") && process.env[k]
+  );
+  return key ? process.env[key] : undefined;
+}
+
+async function readHiddenDefaults(token) {
   try {
-    const { blobs } = await list({ prefix: HIDDEN_BLOB_PATH });
+    const { blobs } = await list({ prefix: HIDDEN_BLOB_PATH, token });
     const match = blobs.find((b) => b.pathname === HIDDEN_BLOB_PATH);
     if (!match) return [];
     const resp = await fetch(match.url, { cache: "no-store" });
@@ -54,10 +63,8 @@ export default async function handler(req, res) {
   // Always serve fresh data for live uploads
   res.setHeader("Cache-Control", "no-store, max-age=0");
 
-  // Support both classic BLOB_READ_WRITE_TOKEN and newer Vercel Blob OIDC (BLOB_STORE_ID)
-  const hasBlobEnv = Boolean(
-    process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID
-  );
+  const token = getBlobToken();
+  const hasBlobEnv = Boolean(token || process.env.BLOB_STORE_ID);
 
   if (!hasBlobEnv && req.method === "GET") {
     return res.status(200).json({ looks: [], hiddenDefaults: [], configured: false });
@@ -67,8 +74,8 @@ export default async function handler(req, res) {
     // 1. GET /api/looks — Public list of uploaded shirts + hidden default list
     if (req.method === "GET") {
       const [{ blobs }, hiddenDefaults] = await Promise.all([
-        list({ prefix: PREFIX }),
-        readHiddenDefaults()
+        list({ prefix: PREFIX, token }),
+        readHiddenDefaults(token)
       ]);
       const looks = blobs
         .filter((b) => /\.(jpe?g|png|webp)$/i.test(b.pathname))
@@ -114,7 +121,8 @@ export default async function handler(req, res) {
       const blob = await put(pathname, buffer, {
         access: "public",
         contentType: mime,
-        addRandomSuffix: false
+        addRandomSuffix: false,
+        token
       });
 
       return res.status(200).json({
@@ -137,13 +145,14 @@ export default async function handler(req, res) {
       const { url, defaultSrc } = body;
 
       if (defaultSrc && typeof defaultSrc === "string") {
-        const current = await readHiddenDefaults();
+        const current = await readHiddenDefaults(token);
         const next = Array.from(new Set([...current, defaultSrc]));
         await put(HIDDEN_BLOB_PATH, JSON.stringify({ hidden: next }), {
           access: "public",
           contentType: "application/json",
           addRandomSuffix: false,
-          allowOverwrite: true
+          allowOverwrite: true,
+          token
         });
         return res.status(200).json({ ok: true, hiddenDefaults: next });
       }
@@ -152,7 +161,7 @@ export default async function handler(req, res) {
         return res.status(400).json({ error: "Missing blob URL." });
       }
 
-      await del(url);
+      await del(url, { token });
       return res.status(200).json({ ok: true });
     }
 
@@ -163,13 +172,14 @@ export default async function handler(req, res) {
       }
       const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
       const { restoreSrc } = body;
-      const current = await readHiddenDefaults();
+      const current = await readHiddenDefaults(token);
       const next = current.filter((src) => src !== restoreSrc);
       await put(HIDDEN_BLOB_PATH, JSON.stringify({ hidden: next }), {
         access: "public",
         contentType: "application/json",
         addRandomSuffix: false,
-        allowOverwrite: true
+        allowOverwrite: true,
+        token
       });
       return res.status(200).json({ ok: true, hiddenDefaults: next });
     }
