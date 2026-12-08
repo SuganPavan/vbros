@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0D0B09" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>V BRO’S Admin — Upload New Shirts</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0d0b09;
+      --card: rgba(255, 250, 240, 0.045);
+      --border: rgba(212, 175, 55, 0.3);
+      --gold: #f2d488;
+      --ink: #f8f5ef;
+      --muted: #b9ae9e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Montserrat", sans-serif;
+      color: var(--ink);
+      background: radial-gradient(circle at 50% 0%, #231b12 0%, var(--bg) 60%);
+      padding: 22px 16px 48px;
+    }
+    .wrap {
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      margin: 0;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.9rem;
+      letter-spacing: 0.16em;
+      color: var(--gold);
+    }
+    .back-link {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-decoration: none;
+      color: var(--gold);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 999px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 18px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .panel h2 {
+      margin: 0 0 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+    .sub {
+      margin: 0 0 16px;
+      font-size: 0.76rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    label {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(0, 0, 0, 0.45);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+      outline: none;
+    }
+    input:focus { border-color: var(--gold); }
+
+    .dropzone {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 180px;
+      border: 1.5px dashed rgba(242, 212, 136, 0.5);
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 18px;
+      text-align: center;
+      cursor: pointer;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    .dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .dropzone-preview {
+      max-height: 260px;
+      border-radius: 10px;
+      object-fit: cover;
+      display: none;
+    }
+    .dropzone.has-preview .dropzone-preview { display: block; }
+    .dropzone.has-preview .dropzone-hint { display: none; }
+    .dropzone-hint {
+      font-size: 0.78rem;
+      color: var(--gold);
+      font-weight: 600;
+    }
+    .dropzone-sub {
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(242, 212, 136, 0.75);
+      background: linear-gradient(135deg, #e7c66d 0%, #c69a2c 100%);
+      color: #14100a;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .status {
+      margin: 12px 0 0;
+      font-size: 0.76rem;
+      font-weight: 600;
+      min-height: 1.2em;
+    }
+    .status.ok { color: #4ade80; }
+    .status.err { color: #f87171; }
+
+    .looks-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .look-item {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .look-item img {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+    .look-info {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .look-cap {
+      margin: 0;
+      font-size: 0.7rem;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+    .btn-del {
+      padding: 7px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      background: rgba(248, 113, 113, 0.12);
+      color: #fca5a5;
+      font-family: inherit;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .empty-msg {
+      margin: 0;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top-bar">
+      <h1 class="brand">V BRO’S ADMIN</h1>
+      <a href="/" class="back-link">VIEW LIVE SITE →</a>
+    </header>
+
+    <!-- Upload Form -->
+    <section class="panel">
+      <h2>Upload New Shirt to Home Carousel</h2>
+      <p class="sub">
+        Take a photo or choose from your phone gallery. Uploaded shirts appear <strong>first</strong> in the Home running carousel automatically.
+      </p>
+
+      <label for="passwordInput">Admin Password</label>
+      <input type="password" id="passwordInput" placeholder="Enter admin password" autocomplete="current-password" />
+
+      <label>Shirt / Outfit Photo</label>
+      <div class="dropzone" id="dropzone">
+        <input type="file" id="fileInput" accept="image/*" />
+        <img class="dropzone-preview" id="previewImg" alt="Selected shirt preview" />
+        <div class="dropzone-hint">📷 Tap to Take Photo or Pick from Gallery</div>
+        <div class="dropzone-sub">Auto-resized for fast mobile loading</div>
+      </div>
+
+      <label for="captionInput">Outfit Caption</label>
+      <input type="text" id="captionInput" maxlength="80" placeholder="e.g. Olive Linen Overshirt + Cream Chinos" />
+
+      <button type="button" class="btn-primary" id="uploadBtn">UPLOAD TO LIVE WEBSITE</button>
+      <p class="status" id="statusMsg"></p>
+    </section>
+
+    <!-- Live Uploaded Shirts -->
+    <section class="panel">
+      <h2>Live Uploaded Shirts</h2>
+      <p class="sub">Your uploaded shop photos appear first in the Home carousel.</p>
+      <div id="liveLooksContainer">
+        <p class="empty-msg">Loading uploaded looks…</p>
+      </div>
+    </section>
+
+    <!-- Existing Built-in Studio Looks (Remove or Restore anytime from phone) -->
+    <section class="panel">
+      <h2>Existing Default Looks</h2>
+      <p class="sub">Tap <strong>Remove</strong> to hide any existing default image from the Home carousel (you can restore it anytime).</p>
+      <div id="defaultLooksContainer"></div>
+    </section>
+  </div>
+
+  <script>
+    const passwordInput = document.getElementById("passwordInput");
+    const fileInput = document.getElementById("fileInput");
+    const dropzone = document.getElementById("dropzone");
+    const previewImg = document.getElementById("previewImg");
+    const captionInput = document.getElementById("captionInput");
+    const uploadBtn = document.getElementById("uploadBtn");
+    const statusMsg = document.getElementById("statusMsg");
+    const liveLooksContainer = document.getElementById("liveLooksContainer");
+    const defaultLooksContainer = document.getElementById("defaultLooksContainer");
+
+    const BUILTIN_DEFAULTS = [
+      { src: "assets/looks/look-01.jpg", caption: "Olive Vertical Pinstripe Shirt + Cream Wide-Leg Trousers" },
+      { src: "assets/looks/look-02.jpg", caption: "Black '1995' Boxy Oversized Tee + Light-Wash Baggy Denim" },
+      { src: "assets/looks/look-03.jpg", caption: "Black White-Pinstripe Shirt + Charcoal Utility Cargo Pants" },
+      { src: "assets/looks/look-04.jpg", caption: "Black & White Gingham Half-Sleeve + Jet Black Denim" },
+      { src: "assets/looks/look-05.jpg", caption: "Charcoal-Brown Flannel Overshirt + Stone Beige Chinos" },
+      { src: "assets/looks/look-11.jpg", caption: "Rust-Brown Earth-Tone Shirt + Sand Beige Cargo Pants" },
+      { src: "assets/hero_men.png", caption: "Navy Rolled-Sleeve Shirt + Light-Wash Slim Denim" }
+    ];
+
+    let compressedBase64 = "";
+
+    // Remember password during this browser session
+    const savedPass = sessionStorage.getItem("vbros_admin_pass");
+    if (savedPass) passwordInput.value = savedPass;
+
+    function setStatus(text, type) {
+      statusMsg.textContent = text;
+      statusMsg.className = "status" + (type ? " " + type : "");
+    }
+
+    // Compress & resize phone camera images client-side (max 1200px, JPEG 0.85)
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Could not read file."));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Invalid image file."));
+          img.onload = () => {
+            const maxDim = 1200;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", 0.85));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    fileInput.addEventListener("change", async () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      setStatus("Optimizing photo…", "");
+      try {
+        compressedBase64 = await compressImage(file);
+        previewImg.src = compressedBase64;
+        dropzone.classList.add("has-preview");
+        setStatus("Photo ready to upload.", "ok");
+      } catch (err) {
+        setStatus(err.message || "Could not process image.", "err");
+      }
+    });
+
+    async function safeJson(res) {
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch (_) {
+        const isLocal =
+          location.hostname === "localhost" || location.hostname === "127.0.0.1";
+        throw new Error(
+          isLocal
+            ? "Uploads require Vercel Functions (/api/looks). Deploy to Vercel (or run 'npx vercel dev') and open /admin on your live Vercel URL."
+            : "API route /api/looks returned HTML (status " +
+                res.status +
+                "). Make sure package.json and api/looks.js are pushed & redeployed to Vercel."
+        );
+      }
+    }
+
+    uploadBtn.addEventListener("click", async () => {
+      const password = passwordInput.value.trim();
+      if (!password) {
+        setStatus("Please enter your admin password.", "err");
+        return;
+      }
+      if (!compressedBase64) {
+        setStatus("Please choose or take a shirt photo first.", "err");
+        return;
+      }
+
+      sessionStorage.setItem("vbros_admin_pass", password);
+      uploadBtn.disabled = true;
+      setStatus("Uploading to V BRO’S live site…", "");
+
+      try {
+        const res = await fetch("/api/looks", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-admin-password": password
+          },
+          body: JSON.stringify({
+            imageBase64: compressedBase64,
+            contentType: "image/jpeg",
+            caption: captionInput.value.trim() || "New Arrival — V BRO'S Men's Wear"
+          })
+        });
+
+        const data = await safeJson(res);
+        if (!res.ok) {
+          throw new Error(data.error || "Upload failed.");
+        }
+
+        setStatus("Uploaded! Your new shirt is now live on the Home page.", "ok");
+        compressedBase64 = "";
+        fileInput.value = "";
+        captionInput.value = "";
+        dropzone.classList.remove("has-preview");
+        await loadLiveLooks();
+      } catch (err) {
+        setStatus(err.message || "Upload failed.", "err");
+      } finally {
+        uploadBtn.disabled = false;
+      }
+    });
+
+    async function deleteLook(url) {
+      const password = passwordInput.value.trim();
+      if (!password) {
+        setStatus("Enter your admin password above before deleting.", "err");
+        passwordInput.focus();
+        return;
+      }
+      if (!confirm("Remove this shirt from the live Home carousel?")) return;
+
+      try {
+        const res = await fetch("/api/looks", {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+            "x-admin-password": password
+          },
+          body: JSON.stringify({ url })
+        });
+        const data = await safeJson(res);
+        if (!res.ok) throw new Error(data.error || "Delete failed.");
+        setStatus("Shirt removed from live carousel.", "ok");
+        await loadLiveLooks();
+      } catch (err) {
+        setStatus(err.message || "Could not delete.", "err");
+      }
+    }
+
+    async function toggleDefaultLook(src, isHidden) {
+      const password = passwordInput.value.trim();
+      if (!password) {
+        setStatus("Enter your admin password above first.", "err");
+        passwordInput.focus();
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/looks", {
+          method: isHidden ? "PATCH" : "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+            "x-admin-password": password
+          },
+          body: JSON.stringify(isHidden ? { restoreSrc: src } : { defaultSrc: src })
+        });
+        const data = await safeJson(res);
+        if (!res.ok) throw new Error(data.error || "Update failed.");
+        setStatus(isHidden ? "Default image restored." : "Default image removed from Home carousel.", "ok");
+        await loadLiveLooks();
+      } catch (err) {
+        setStatus(err.message || "Could not update default image.", "err");
+      }
+    }
+
+    function renderDefaultLooks(hiddenList) {
+      const hiddenSet = new Set(hiddenList || []);
+      const grid = document.createElement("div");
+      grid.className = "looks-grid";
+
+      BUILTIN_DEFAULTS.forEach((item) => {
+        const isHidden = hiddenSet.has(item.src);
+        const card = document.createElement("div");
+        card.className = "look-item";
+        if (isHidden) card.style.opacity = "0.45";
+
+        const img = document.createElement("img");
+        img.src = item.src;
+        img.alt = item.caption;
+        img.loading = "lazy";
+
+        const info = document.createElement("div");
+        info.className = "look-info";
+
+        const cap = document.createElement("p");
+        cap.className = "look-cap";
+        cap.textContent = (isHidden ? "[Removed] " : "") + item.caption;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-del";
+        if (isHidden) {
+          btn.style.borderColor = "rgba(74, 222, 128, 0.55)";
+          btn.style.background = "rgba(74, 222, 128, 0.14)";
+          btn.style.color = "#86efac";
+          btn.textContent = "Restore";
+        } else {
+          btn.textContent = "Remove";
+        }
+        btn.addEventListener("click", () => toggleDefaultLook(item.src, isHidden));
+
+        info.appendChild(cap);
+        info.appendChild(btn);
+        card.appendChild(img);
+        card.appendChild(info);
+        grid.appendChild(card);
+      });
+
+      defaultLooksContainer.innerHTML = "";
+      defaultLooksContainer.appendChild(grid);
+    }
+
+    async function loadLiveLooks() {
+      try {
+        const res = await fetch("/api/looks");
+        const data = await res.json();
+        const looks = data.looks || [];
+        renderDefaultLooks(data.hiddenDefaults || []);
+
+        if (!data.configured) {
+          liveLooksContainer.innerHTML =
+            '<p class="empty-msg">Vercel Blob storage is not connected yet. Connect a Blob Store in your Vercel Dashboard → Storage, then redeploy.</p>';
+          return;
+        }
+
+        if (looks.length === 0) {
+          liveLooksContainer.innerHTML =
+            '<p class="empty-msg">No uploaded shirts yet. Upload your first new arrival above!</p>';
+          return;
+        }
+
+        const grid = document.createElement("div");
+        grid.className = "looks-grid";
+
+        looks.forEach((item) => {
+          const card = document.createElement("div");
+          card.className = "look-item";
+
+          const img = document.createElement("img");
+          img.src = item.url;
+          img.alt = item.caption;
+          img.loading = "lazy";
+
+          const info = document.createElement("div");
+          info.className = "look-info";
+
+          const cap = document.createElement("p");
+          cap.className = "look-cap";
+          cap.textContent = item.caption;
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn-del";
+          delBtn.textContent = "Delete";
+          delBtn.addEventListener("click", () => deleteLook(item.url));
+
+          info.appendChild(cap);
+          info.appendChild(delBtn);
+          card.appendChild(img);
+          card.appendChild(info);
+          grid.appendChild(card);
+        });
+
+        liveLooksContainer.innerHTML = "";
+        liveLooksContainer.appendChild(grid);
+      } catch (_) {
+        renderDefaultLooks([]);
+        liveLooksContainer.innerHTML =
+          '<p class="empty-msg">Admin uploads work once deployed to Vercel with Blob storage connected.</p>';
+      }
+    }
+
+    loadLiveLooks();
+  </script>
+</body>
+</html>

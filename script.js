@@ -100,17 +100,15 @@
     }
   }
 
-  function initHomeAutoScroll() {
+  function buildHomeSlidesDOM() {
     if (!stageEl) return;
-
-    activeSlides = HOME_SLIDES.slice();
     stageEl.innerHTML = "";
 
     activeSlides.forEach((slide, idx) => {
       const card = document.createElement("div");
       card.className = "home-slide";
       card.dataset.index = String(idx);
-      card.dataset.slot = getSlot(idx, 0, activeSlides.length);
+      card.dataset.slot = getSlot(idx, activeIndex, activeSlides.length);
 
       const img = document.createElement("img");
       img.src = slide.src;
@@ -119,7 +117,7 @@
       img.loading = idx < 3 ? "eager" : "lazy";
       if (idx === 0) img.setAttribute("fetchpriority", "high");
 
-      // Gracefully remove a slide if an image hasn't been copied yet
+      // Gracefully remove a slide if an image fails to load
       img.addEventListener("error", () => {
         const removeIdx = activeSlides.indexOf(slide);
         if (removeIdx !== -1 && activeSlides.length > 1) {
@@ -138,6 +136,38 @@
     });
 
     renderHomeSlots();
+  }
+
+  function initHomeAutoScroll() {
+    if (!stageEl) return;
+
+    activeSlides = HOME_SLIDES.slice();
+    buildHomeSlidesDOM();
+
+    // Silently load newly uploaded shirts + any hidden defaults from Vercel Blob (/api/looks)
+    fetch("/api/looks", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data) return;
+        const hiddenSet = new Set(Array.isArray(data.hiddenDefaults) ? data.hiddenDefaults : []);
+        const visibleDefaults = HOME_SLIDES.filter((s) => !hiddenSet.has(s.src));
+        const uploadedSlides = Array.isArray(data.looks)
+          ? data.looks.map((item) => ({
+              src: item.url,
+              caption: item.caption || "New Arrival — V BRO'S Men's Wear"
+            }))
+          : [];
+
+        const combined = uploadedSlides.concat(visibleDefaults);
+        if (combined.length > 0 && (uploadedSlides.length > 0 || hiddenSet.size > 0)) {
+          activeSlides = combined;
+          activeIndex = 0;
+          buildHomeSlidesDOM();
+        }
+      })
+      .catch(() => {
+        // Running locally or offline: built-in studio looks continue smoothly
+      });
 
     // Pause auto-scroll when browser tab is hidden to save battery & CPU
     let timerId = null;
@@ -1050,6 +1080,118 @@
     );
   }
 
+  // =========================================================================
+  // 5D. AUTOMATIC FESTIVAL LOGO & THEME ENGINE (Christmas, Diwali, Pongal, Ramzan, New Year)
+  //     Auto-detects today's date, or preview anytime with ?festival=christmas|diwali|pongal|ramzan|newyear
+  // =========================================================================
+  function initFestivalTheme() {
+    const hatSlot = document.getElementById("festivalHatSlot");
+    const bannerEl = document.getElementById("festivalBanner");
+    if (!hatSlot || !bannerEl) return;
+
+    const FESTIVALS = {
+      christmas: {
+        label: "🎄 MERRY CHRISTMAS · FESTIVE EDITION",
+        svg:
+          '<svg viewBox="0 0 80 56" fill="none">' +
+          '  <path d="M14 42 C18 14, 48 4, 66 20 C58 24, 54 34, 58 42 Z" fill="#dc2626" stroke="#991b1b" stroke-width="2"/>' +
+          '  <rect x="10" y="38" width="52" height="11" rx="5.5" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.5"/>' +
+          '  <circle cx="66" cy="21" r="7" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.5"/>' +
+          "</svg>"
+      },
+      newyear: {
+        label: "✨ HAPPY NEW YEAR · NEW ARRIVALS",
+        svg:
+          '<svg viewBox="0 0 80 50" fill="none">' +
+          '  <path d="M16 40 L22 14 L34 28 L40 8 L46 28 L58 14 L64 40 Z" fill="#facc15" stroke="#a16207" stroke-width="2" stroke-linejoin="round"/>' +
+          '  <circle cx="40" cy="7" r="3.5" fill="#fffbeb"/>' +
+          '  <circle cx="22" cy="13" r="3" fill="#fffbeb"/>' +
+          '  <circle cx="58" cy="13" r="3" fill="#fffbeb"/>' +
+          "</svg>"
+      },
+      pongal: {
+        label: "🌾 HAPPY PONGAL · FESTIVE WEAR",
+        svg:
+          '<svg viewBox="0 0 80 50" fill="none">' +
+          '  <circle cx="40" cy="30" r="14" fill="#f59e0b" stroke="#fef3c7" stroke-width="2"/>' +
+          '  <g stroke="#fde047" stroke-width="2.6" stroke-linecap="round">' +
+          '    <line x1="40" y1="6" x2="40" y2="12"/><line x1="20" y1="14" x2="25" y2="18"/>' +
+          '    <line x1="60" y1="14" x2="55" y2="18"/><line x1="14" y1="30" x2="20" y2="30"/>' +
+          '    <line x1="60" y1="30" x2="66" y2="30"/>' +
+          "  </g>" +
+          "</svg>"
+      },
+      ramzan: {
+        label: "🌙 EID MUBARAK · FESTIVE COLLECTION",
+        svg:
+          '<svg viewBox="0 0 80 50" fill="none">' +
+          '  <path d="M44 10 A16 16 0 1 0 56 36 A12 12 0 1 1 44 10 Z" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/>' +
+          '  <polygon points="56,12 58,17 63,17 59,20 60.5,25 56,22 51.5,25 53,20 49,17 54,17" fill="#fef08a"/>' +
+          "</svg>"
+      },
+      diwali: {
+        label: "🪔 HAPPY DIWALI · FESTIVE EDITION",
+        svg:
+          '<svg viewBox="0 0 80 52" fill="none">' +
+          '  <path d="M40 8 C46 18, 47 24, 40 30 C33 24, 34 18, 40 8 Z" fill="#fde047" stroke="#f59e0b" stroke-width="1.5"/>' +
+          '  <path d="M18 32 Q40 48 62 32 Q50 38 40 38 Q30 38 18 32 Z" fill="#d97706" stroke="#fef3c7" stroke-width="1.6"/>' +
+          "</svg>"
+      }
+    };
+
+    function detectFestivalByDate(now) {
+      const m = now.getMonth() + 1; // 1–12
+      const d = now.getDate();
+      const y = now.getFullYear();
+      const mmdd = m * 100 + d;
+
+      // Fixed-date annual festivals
+      if (mmdd >= 1220 && mmdd <= 1226) return "christmas";
+      if (mmdd >= 1230 || mmdd <= 102) return "newyear";
+      if (mmdd >= 113 && mmdd <= 117) return "pongal";
+
+      // Lunar festivals (Diwali & Ramzan/Eid windows for 2026–2028)
+      const lunarWindows = {
+        2026: [
+          { id: "ramzan", start: 318, end: 322 }, // Eid-ul-Fitr 2026
+          { id: "ramzan", start: 525, end: 529 }, // Eid-ul-Adha 2026
+          { id: "diwali", start: 1105, end: 1110 } // Diwali 2026 (Nov 8)
+        ],
+        2027: [
+          { id: "ramzan", start: 307, end: 311 },
+          { id: "ramzan", start: 514, end: 518 },
+          { id: "diwali", start: 1026, end: 1031 } // Diwali 2027 (Oct 29)
+        ],
+        2028: [
+          { id: "ramzan", start: 224, end: 228 },
+          { id: "ramzan", start: 503, end: 507 },
+          { id: "diwali", start: 1014, end: 1019 } // Diwali 2028 (Oct 17)
+        ]
+      };
+
+      const yearEvents = lunarWindows[y] || [];
+      for (let i = 0; i < yearEvents.length; i++) {
+        if (mmdd >= yearEvents[i].start && mmdd <= yearEvents[i].end) {
+          return yearEvents[i].id;
+        }
+      }
+      return null;
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const forced = (params.get("festival") || "").toLowerCase().trim();
+    const activeId = FESTIVALS[forced] ? forced : detectFestivalByDate(new Date());
+
+    if (!activeId || !FESTIVALS[activeId]) return;
+
+    const fest = FESTIVALS[activeId];
+    document.body.setAttribute("data-festival", activeId);
+    hatSlot.innerHTML = fest.svg;
+    bannerEl.textContent = fest.label;
+    bannerEl.hidden = false;
+  }
+
+  initFestivalTheme();
   initIntroCurtain();
   initWaterRippleEffect();
   hydrateLinks();
