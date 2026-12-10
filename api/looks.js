@@ -1,22 +1,203 @@
-import { put, list, del } from "@vercel/blob";
-import fs from "node:fs";
-import path from "node:path";
+import crypto from "node:crypto";
 
-const PREFIX = "looks/";
-const HIDDEN_BLOB_PATH = "looks/hidden-defaults.json";
-const FUNCTION_THEME_BLOB_PATH = "looks/function-theme.json";
+const UPLOADS_PREFIX = "vbros/uploads/";
+const CONFIG_PREFIX = "vbros/config/";
+const HIDDEN_PUBLIC_ID = "vbros/config/hidden-defaults.json";
+const FUNCTION_THEME_PUBLIC_ID = "vbros/config/function-theme.json";
+const HERO_MEN_CLOUDINARY_URL =
+  "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto/v1796918726/vbros/hero_men.png";
 
-function getBlobToken() {
-  if (process.env.BLOB_READ_WRITE_TOKEN) return process.env.BLOB_READ_WRITE_TOKEN;
-  // Also support custom-prefixed Vercel Blob tokens (e.g., VBROS_BLOB_READ_WRITE_TOKEN)
-  const key = Object.keys(process.env).find(
-    (k) => k.endsWith("_READ_WRITE_TOKEN") && process.env[k]
-  );
-  return key ? process.env[key] : undefined;
+function getCloudinaryConfig() {
+  let cloudName = process.env.CLOUDINARY_CLOUD_NAME || "";
+  let apiKey = process.env.CLOUDINARY_API_KEY || "";
+  let apiSecret = process.env.CLOUDINARY_API_SECRET || "";
+
+  if ((!cloudName || !apiKey || !apiSecret) && process.env.CLOUDINARY_URL) {
+    try {
+      const u = new URL(process.env.CLOUDINARY_URL);
+      apiKey = apiKey || decodeURIComponent(u.username || "");
+      apiSecret = apiSecret || decodeURIComponent(u.password || "");
+      cloudName = cloudName || u.hostname || "";
+    } catch (_) {}
+  }
+
+  if (!cloudName || !apiKey || !apiSecret) return null;
+  return { cloudName, apiKey, apiSecret };
+}
+
+function getAdminPassword() {
+  return process.env.ADMIN_PASSWORD || "vbros2026";
+}
+
+function isAuthorized(req) {
+  const provided = req.headers["x-admin-password"] || "";
+  return provided === getAdminPassword();
+}
+
+function signCloudinaryParams(params, apiSecret) {
+  const toSign =
+    Object.keys(params)
+      .filter((k) => params[k] !== undefined && params[k] !== null && params[k] !== "")
+      .sort()
+      .map((k) => `${k}=${params[k]}`)
+      .join("&") + apiSecret;
+  return crypto.createHash("sha1").update(toSign).digest("hex");
+}
+
+function optimizeCloudinaryUrl(url, width) {
+  if (!url || !url.includes("/image/upload/")) return url;
+  if (url.includes("/image/upload/f_auto")) return url;
+  const transform = width ? `f_auto,q_auto,w_${width},c_limit` : "f_auto,q_auto";
+  return url.replace("/image/upload/", `/image/upload/${transform}/`);
+}
+
+async function cloudinaryUpload(cfg, resourceType, dataUri, publicId, extraParams = {}) {
+  const timestamp = Math.floor(Date.now() / 1000);
+  const signPayload = {
+    invalidate: "true",
+    overwrite: "true",
+    public_id: publicId,
+    timestamp,
+    ...extraParams
+  };
+  const signature = signCloudinaryParams(signPayload, cfg.apiSecret);
+
+  const form = new URLSearchParams();
+  form.set("file", dataUri);
+  form.set("api_key", cfg.apiKey);
+  form.set("timestamp", String(timestamp));
+  form.set("public_id", publicId);
+  form.set("overwrite", "true");
+  form.set("invalidate", "true");
+  for (const [k, v] of Object.entries(extraParams)) {
+    if (v !== undefined && v !== null && v !== "") form.set(k, String(v));
+  }
+  form.set("signature", signature);
+
+  const endpoint = `https://api.cloudinary.com/v1_1/${cfg.cloudName}/${resourceType}/upload`;
+  const resp = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: form.toString()
+  });
+
+  const json = await resp.json();
+  if (!resp.ok) {
+    throw new Error(json?.error?.message || `Cloudinary upload failed (${resp.status}).`);
+  }
+  return json;
+}
+
+async function cloudinaryDestroy(cfg, publicId, resourceType = "image") {
+  const timestamp = Math.floor(Date.now() / 1000);
+  const signPayload = {
+    invalidate: "true",
+    public_id: publicId,
+    timestamp
+  };
+  const signature = signCloudinaryParams(signPayload, cfg.apiSecret);
+
+  const form = new URLSearchParams();
+  form.set("public_id", publicId);
+  form.set("invalidate", "true");
+  form.set("api_key", cfg.apiKey);
+  form.set("timestamp", String(timestamp));
+  form.set("signature", signature);
+
+  const endpoint = `https://api.cloudinary.com/v1_1/${cfg.cloudName}/${resourceType}/destroy`;
+  const resp = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: form.toString()
+  });
+  const json = await resp.json();
+  if (!resp.ok) {
+    throw new Error(json?.error?.message || `Cloudinary delete failed (${resp.status}).`);
+  }
+  return json;
+}
+
+async function cloudinaryListByPrefix(cfg, resourceType, prefix, maxResults = 200) {
+  const auth = Buffer.from(`${cfg.apiKey}:${cfg.apiSecret}`).toString("base64");
+  const endpoint =
+    `https://api.cloudinary.com/v1_1/${cfg.cloudName}/resources/${resourceType}/upload` +
+    `?prefix=${encodeURIComponent(prefix)}&max_results=${maxResults}`;
+  const resp = await fetch(endpoint, {
+    headers: { Authorization: `Basic ${auth}` },
+    cache: "no-store"
+  });
+  if (!resp.ok) return [];
+  const json = await resp.json();
+  return Array.isArray(json.resources) ? json.resources : [];
+}
+
+async function readRawJsonFromResources(rawResources, targetPublicId, fallbackValue) {
+  try {
+    const match = rawResources.find((r) => r.public_id === targetPublicId);
+    if (!match || !match.secure_url) return fallbackValue;
+    const resp = await fetch(match.secure_url, { cache: "no-store" });
+    if (!resp.ok) return fallbackValue;
+    return await resp.json();
+  } catch (_) {
+    return fallbackValue;
+  }
+}
+
+async function readHiddenDefaults(cfg, prefetchedRaw) {
+  const rawList = prefetchedRaw || (await cloudinaryListByPrefix(cfg, "raw", CONFIG_PREFIX, 20));
+  const data = await readRawJsonFromResources(rawList, HIDDEN_PUBLIC_ID, { hidden: [] });
+  return Array.isArray(data?.hidden) ? data.hidden : [];
+}
+
+async function saveRawJson(cfg, publicId, obj) {
+  const base64 = Buffer.from(JSON.stringify(obj), "utf8").toString("base64");
+  const dataUri = `data:application/json;base64,${base64}`;
+  return cloudinaryUpload(cfg, "raw", dataUri, publicId);
+}
+
+function encodeCaptionSlug(caption) {
+  const clean = String(caption || "New Arrival — V BRO'S Men's Wear")
+    .trim()
+    .slice(0, 80);
+  return Buffer.from(clean, "utf8").toString("base64url");
+}
+
+function decodeMetaFromPublicId(publicId) {
+  try {
+    const base = String(publicId || "").replace(UPLOADS_PREFIX, "");
+    const parts = base.split("__");
+    const maybeCat = parts.length >= 3 ? String(parts[1] || "").toLowerCase() : "";
+    if (parts.length >= 3 && (maybeCat === "shirts" || maybeCat === "pants")) {
+      const encoded = parts.slice(2).join("__").replace(/-[A-Za-z0-9]{7,}$/, "");
+      const decoded = Buffer.from(encoded, "base64url").toString("utf8").trim();
+      return {
+        category: maybeCat,
+        caption: decoded || "New Arrival — V BRO'S Men's Wear"
+      };
+    }
+    if (parts.length >= 2) {
+      const encoded = parts.slice(1).join("__").replace(/-[A-Za-z0-9]{7,}$/, "");
+      const decoded = Buffer.from(encoded, "base64url").toString("utf8").trim();
+      if (decoded) return { category: "shirts", caption: decoded };
+    }
+  } catch (_) {}
+  return { category: "shirts", caption: "New Arrival — V BRO'S Men's Wear" };
+}
+
+function extractPublicIdFromUrl(url) {
+  try {
+    const clean = String(url || "").split("?")[0];
+    const idx = clean.indexOf(UPLOADS_PREFIX);
+    if (idx === -1) return "";
+    const rest = clean.slice(idx);
+    return rest.replace(/\.[a-z0-9]+$/i, "");
+  } catch (_) {
+    return "";
+  }
 }
 
 /**
- * AI Virtual Try-On: Dresses the EXACT existing male studio model (assets/hero_men.png)
+ * AI Virtual Try-On: Dresses the EXACT existing male studio model (hosted on Cloudinary)
  * in the newly uploaded shirt using Google Gemini Image Generation API.
  */
 async function generateModelWearingShirt(base64Data, mimeType, caption) {
@@ -27,17 +208,16 @@ async function generateModelWearingShirt(base64Data, mimeType, caption) {
     );
   }
 
-  // Load the exact existing male model photo (assets/hero_men.png) so every shirt wears on the SAME man
   let baseModelBase64 = null;
   try {
-    const modelPath = path.join(process.cwd(), "assets", "hero_men.png");
-    if (fs.existsSync(modelPath)) {
-      baseModelBase64 = fs.readFileSync(modelPath).toString("base64");
+    const modelResp = await fetch(HERO_MEN_CLOUDINARY_URL);
+    if (modelResp.ok) {
+      const arrBuf = await modelResp.arrayBuffer();
+      baseModelBase64 = Buffer.from(arrBuf).toString("base64");
     }
   } catch (_) {}
 
   const parts = [];
-
   if (baseModelBase64) {
     parts.push({
       text:
@@ -72,9 +252,7 @@ async function generateModelWearingShirt(base64Data, mimeType, caption) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       contents: [{ parts }],
-      generationConfig: {
-        responseModalities: ["IMAGE"]
-      }
+      generationConfig: { responseModalities: ["IMAGE"] }
     })
   });
 
@@ -98,106 +276,51 @@ async function generateModelWearingShirt(base64Data, mimeType, caption) {
   };
 }
 
-async function readHiddenDefaults(token) {
-  try {
-    const { blobs } = await list({ prefix: HIDDEN_BLOB_PATH, token });
-    const match = blobs.find((b) => b.pathname === HIDDEN_BLOB_PATH);
-    if (!match) return [];
-    const resp = await fetch(match.url, { cache: "no-store" });
-    if (!resp.ok) return [];
-    const data = await resp.json();
-    return Array.isArray(data.hidden) ? data.hidden : [];
-  } catch (_) {
-    return [];
-  }
-}
-
-async function readFunctionTheme(token) {
-  try {
-    const { blobs } = await list({ prefix: FUNCTION_THEME_BLOB_PATH, token });
-    const match = blobs.find((b) => b.pathname === FUNCTION_THEME_BLOB_PATH);
-    if (!match) return null;
-    const resp = await fetch(match.url, { cache: "no-store" });
-    if (!resp.ok) return null;
-    return await resp.json();
-  } catch (_) {
-    return null;
-  }
-}
-
-function getAdminPassword() {
-  return process.env.ADMIN_PASSWORD || "vbros2026";
-}
-
-function isAuthorized(req) {
-  const provided = req.headers["x-admin-password"] || "";
-  return provided === getAdminPassword();
-}
-
-function encodeCaptionSlug(caption) {
-  const clean = String(caption || "New Arrival — V BRO'S Men's Wear")
-    .trim()
-    .slice(0, 80);
-  // Base64url-safe caption encoding inside pathname so zero separate DB is needed
-  return Buffer.from(clean, "utf8").toString("base64url");
-}
-
-function decodeMetaFromPathname(pathname) {
-  try {
-    const file = pathname.replace(PREFIX, "");
-    const dotIdx = file.lastIndexOf(".");
-    const base = dotIdx > 0 ? file.slice(0, dotIdx) : file;
-    const parts = base.split("__");
-    if (parts.length >= 3 && (parts[1] === "shirts" || parts[1] === "pants")) {
-      const encoded = parts[2].replace(/-[A-Za-z0-9]{7,}$/, "");
-      const decoded = Buffer.from(encoded, "base64url").toString("utf8").trim();
-      return {
-        category: parts[1],
-        caption: decoded || "New Arrival — V BRO'S Men's Wear"
-      };
-    }
-    if (parts.length >= 2) {
-      // Backward-compatible with 2-part pathnames (defaults to shirts)
-      const encoded = parts[1].replace(/-[A-Za-z0-9]{7,}$/, "");
-      const decoded = Buffer.from(encoded, "base64url").toString("utf8").trim();
-      if (decoded) return { category: "shirts", caption: decoded };
-    }
-  } catch (_) {}
-  return { category: "shirts", caption: "New Arrival — V BRO'S Men's Wear" };
-}
-
 export default async function handler(req, res) {
-  // Always serve fresh data for live uploads
   res.setHeader("Cache-Control", "no-store, max-age=0");
 
-  const token = getBlobToken();
-  const hasBlobEnv = Boolean(token || process.env.BLOB_STORE_ID);
-
-  if (!hasBlobEnv && req.method === "GET") {
-    return res.status(200).json({ looks: [], hiddenDefaults: [], configured: false });
+  const cfg = getCloudinaryConfig();
+  if (!cfg) {
+    if (req.method === "GET") {
+      return res.status(200).json({ looks: [], hiddenDefaults: [], functionTheme: null, configured: false });
+    }
+    return res.status(500).json({
+      error:
+        "Cloudinary is not configured. Add CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET in Vercel Project Settings → Environment Variables, then redeploy."
+    });
   }
 
   try {
     // 1. GET /api/looks — Public list of uploaded shirts/pants + hidden defaults + active function logo/message
     if (req.method === "GET") {
-      const [{ blobs }, hiddenDefaults, functionTheme] = await Promise.all([
-        list({ prefix: PREFIX, token }),
-        readHiddenDefaults(token),
-        readFunctionTheme(token)
+      const [imageResources, rawResources] = await Promise.all([
+        cloudinaryListByPrefix(cfg, "image", UPLOADS_PREFIX, 200),
+        cloudinaryListByPrefix(cfg, "raw", CONFIG_PREFIX, 20)
       ]);
-      const looks = blobs
-        .filter((b) => /\.(jpe?g|png|webp)$/i.test(b.pathname) && !b.pathname.startsWith("looks/function-logo-"))
-        .sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt))
-        .map((b) => {
-          const meta = decodeMetaFromPathname(b.pathname);
+
+      const [hiddenDefaults, functionTheme] = await Promise.all([
+        readHiddenDefaults(cfg, rawResources),
+        readRawJsonFromResources(rawResources, FUNCTION_THEME_PUBLIC_ID, null)
+      ]);
+
+      const looks = imageResources
+        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+        .map((r) => {
+          const meta = decodeMetaFromPublicId(r.public_id);
           return {
-            url: b.url,
-            pathname: b.pathname,
+            url: optimizeCloudinaryUrl(r.secure_url, 640),
+            publicId: r.public_id,
             category: meta.category,
             caption: meta.caption,
-            uploadedAt: b.uploadedAt
+            uploadedAt: r.created_at
           };
         });
+
+      const isFreshAdmin = req.query && (req.query.fresh === "1" || req.query.fresh === "true");
+      if (!isFreshAdmin) {
+        res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
+      }
+
       return res.status(200).json({ looks, hiddenDefaults, functionTheme, configured: true });
     }
 
@@ -211,20 +334,16 @@ export default async function handler(req, res) {
 
       let finalLogoUrl = typeof customLogoUrl === "string" ? customLogoUrl : "";
       if (customLogoBase64 && typeof customLogoBase64 === "string") {
-        const raw = customLogoBase64.includes(",") ? customLogoBase64.split(",")[1] : customLogoBase64;
-        const buf = Buffer.from(raw, "base64");
-        const isPng = customLogoBase64.startsWith("data:image/png");
-        const logoBlob = await put(
-          "looks/function-logo-" + Date.now() + (isPng ? ".png" : ".jpg"),
-          buf,
-          {
-            access: "public",
-            contentType: isPng ? "image/png" : "image/jpeg",
-            addRandomSuffix: false,
-            token
-          }
+        const dataUri = customLogoBase64.startsWith("data:")
+          ? customLogoBase64
+          : `data:image/jpeg;base64,${customLogoBase64}`;
+        const uploaded = await cloudinaryUpload(
+          cfg,
+          "image",
+          dataUri,
+          `${CONFIG_PREFIX}function-logo-${Date.now()}`
         );
-        finalLogoUrl = logoBlob.url;
+        finalLogoUrl = optimizeCloudinaryUrl(uploaded.secure_url, 360);
       }
 
       const payload = {
@@ -234,18 +353,11 @@ export default async function handler(req, res) {
         updatedAt: new Date().toISOString()
       };
 
-      await put(FUNCTION_THEME_BLOB_PATH, JSON.stringify(payload), {
-        access: "public",
-        contentType: "application/json",
-        addRandomSuffix: false,
-        allowOverwrite: true,
-        token
-      });
-
+      await saveRawJson(cfg, FUNCTION_THEME_PUBLIC_ID, payload);
       return res.status(200).json({ ok: true, functionTheme: payload });
     }
 
-    // 2. POST /api/looks — Password-protected shirt or pant upload from /admin
+    // 2. POST /api/looks — Password-protected shirt or pant upload from /admin -> Cloudinary
     if (req.method === "POST") {
       if (!isAuthorized(req)) {
         return res.status(401).json({ error: "Incorrect admin password." });
@@ -261,72 +373,62 @@ export default async function handler(req, res) {
       const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
       let mime = allowedTypes.includes(contentType) ? contentType : "image/jpeg";
 
-      const base64Data = imageBase64.includes(",")
-        ? imageBase64.split(",")[1]
-        : imageBase64;
+      let base64Data = imageBase64.includes(",") ? imageBase64.split(",")[1] : imageBase64;
       let buffer = Buffer.from(base64Data, "base64");
 
       if (buffer.length > 4 * 1024 * 1024) {
         return res.status(413).json({ error: "Image too large (max 4 MB)." });
       }
 
-      // If "Dress on Studio Model" is enabled, transform the uploaded shirt into a full-body male model photo
       if (tryOnModel) {
         const generated = await generateModelWearingShirt(base64Data, mime, caption);
         buffer = generated.buffer;
         mime = generated.mime;
+        base64Data = buffer.toString("base64");
       }
 
-      const ext = mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg";
-      const safeCategory = category === "pants" ? "pants" : "shirts";
+      const safeCategory = String(category || "").toLowerCase().trim() === "pants" ? "pants" : "shirts";
       const slug = encodeCaptionSlug(caption);
-      const pathname = PREFIX + Date.now() + "__" + safeCategory + "__" + slug + "." + ext;
+      const publicId = `${UPLOADS_PREFIX}${Date.now()}__${safeCategory}__${slug}`;
+      const dataUri = `data:${mime};base64,${base64Data}`;
 
-      const blob = await put(pathname, buffer, {
-        access: "public",
-        contentType: mime,
-        addRandomSuffix: false,
-        token
-      });
+      const uploaded = await cloudinaryUpload(cfg, "image", dataUri, publicId);
+      const optimizedUrl = optimizeCloudinaryUrl(uploaded.secure_url, 640);
 
       return res.status(200).json({
         ok: true,
         look: {
-          url: blob.url,
-          pathname: blob.pathname,
+          url: optimizedUrl,
+          publicId: uploaded.public_id,
           category: safeCategory,
           caption: caption ? String(caption).trim() : "New Arrival — V BRO'S Men's Wear"
         }
       });
     }
 
-    // 3. DELETE /api/looks — Password-protected delete for uploaded blob OR hide built-in default
+    // 3. DELETE /api/looks — Password-protected delete for uploaded image OR hide built-in default
     if (req.method === "DELETE") {
       if (!isAuthorized(req)) {
         return res.status(401).json({ error: "Incorrect admin password." });
       }
 
       const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
-      const { url, defaultSrc } = body;
+      const { url, publicId, defaultSrc } = body;
 
       if (defaultSrc && typeof defaultSrc === "string") {
-        const current = await readHiddenDefaults(token);
+        const current = await readHiddenDefaults(cfg);
         const next = Array.from(new Set([...current, defaultSrc]));
-        await put(HIDDEN_BLOB_PATH, JSON.stringify({ hidden: next }), {
-          access: "public",
-          contentType: "application/json",
-          addRandomSuffix: false,
-          allowOverwrite: true,
-          token
-        });
+        await saveRawJson(cfg, HIDDEN_PUBLIC_ID, { hidden: next });
         return res.status(200).json({ ok: true, hiddenDefaults: next });
       }
 
-      if (!url || typeof url !== "string") {
-        return res.status(400).json({ error: "Missing blob URL." });
+      const targetPublicId =
+        (publicId && typeof publicId === "string" ? publicId : "") || extractPublicIdFromUrl(url);
+      if (!targetPublicId) {
+        return res.status(400).json({ error: "Missing Cloudinary publicId or URL." });
       }
 
-      await del(url, { token });
+      await cloudinaryDestroy(cfg, targetPublicId, "image");
       return res.status(200).json({ ok: true });
     }
 
@@ -337,15 +439,9 @@ export default async function handler(req, res) {
       }
       const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
       const { restoreSrc } = body;
-      const current = await readHiddenDefaults(token);
+      const current = await readHiddenDefaults(cfg);
       const next = current.filter((src) => src !== restoreSrc);
-      await put(HIDDEN_BLOB_PATH, JSON.stringify({ hidden: next }), {
-        access: "public",
-        contentType: "application/json",
-        addRandomSuffix: false,
-        allowOverwrite: true,
-        token
-      });
+      await saveRawJson(cfg, HIDDEN_PUBLIC_ID, { hidden: next });
       return res.status(200).json({ ok: true, hiddenDefaults: next });
     }
 

@@ -82,8 +82,13 @@ a {
   transition: opacity 2.0s ease;
 }
 
+.intro-curtain.is-docking {
+  pointer-events: none;
+}
+
 .intro-curtain.is-docking::before {
   opacity: 0;
+  transition: opacity 1.05s ease;
 }
 
 /* Festival background effects layer (sits above the backdrop, below the logo) */
@@ -317,8 +322,14 @@ body[data-festival="anniversary"] .mascot-badge.is-full-emblem::after {
   display: none;
 }
 
-.custom-function-logo[data-emblem="christmas"],
 .custom-function-logo[data-emblem="pongal"] {
+  border-radius: 50%;
+  clip-path: ellipse(45.1% 45.7% at 50.1% 48.6%);
+  -webkit-clip-path: ellipse(45.1% 45.7% at 50.1% 48.6%);
+  transform: scale(1.06);
+}
+
+.custom-function-logo[data-emblem="christmas"] {
   border-radius: 0;
   -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 67%, rgba(0, 0, 0, 0.9) 71%, transparent 76%);
   mask-image: radial-gradient(circle at 50% 50%, #000 67%, rgba(0, 0, 0, 0.9) 71%, transparent 76%);
@@ -338,15 +349,96 @@ body[data-festival="anniversary"] .mascot-badge.is-full-emblem::after {
   animation: subReveal 0.62s 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+/* Slim Floating Top Festival Offer Ribbon (Option B — 0px layout impact on Fitting Room) */
+.festival-top-ribbon {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 220;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 34px 6px 14px;
+  background: linear-gradient(90deg, rgba(20, 15, 9, 0.94) 0%, rgba(44, 32, 14, 0.96) 50%, rgba(20, 15, 9, 0.94) 100%);
+  border-bottom: 1px solid rgba(242, 212, 136, 0.48);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transform: translateY(-100%);
+  opacity: 0;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.festival-top-ribbon[hidden] {
+  display: none;
+}
+
+body.intro-done .festival-top-ribbon.is-ready {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.festival-top-ribbon-text {
+  color: #fde9b3;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.festival-top-ribbon-close {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid rgba(242, 212, 136, 0.35);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f6e0a8;
+  font-size: 0.65rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.festival-top-ribbon-close:hover {
+  background: rgba(242, 212, 136, 0.22);
+  color: #ffffff;
+}
+
+@media (max-width: 480px) {
+  .festival-top-ribbon {
+    padding: 5px 30px 5px 10px;
+  }
+  .festival-top-ribbon-text {
+    font-size: 0.58rem;
+    letter-spacing: 0.1em;
+  }
+}
+
 .intro-curtain.is-unveiled .intro-mascot-ring {
   opacity: 1;
   transform: scale(1) rotate(0deg);
   animation: introPulse 2.4s 0.7s ease-in-out infinite;
 }
 
-/* Switch to slow silky 2.2s glide when docking to top-center */
+/* Stop pulse animation & glide smoothly in 1.15s when docking to top-center */
 .intro-curtain.is-docking .intro-mascot-ring {
-  transition: transform 2.2s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: none;
+  transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .intro-sheen {
@@ -1236,6 +1328,13 @@ body[data-festival="anniversary"] .mascot-badge.is-full-emblem::after {
 
 .orbit-shirt-card[data-slot="0"] .orbit-shirt-badge {
   opacity: 1;
+}
+
+.orbit-shirt-badge.is-new-arrival {
+  background: linear-gradient(135deg, #f6d77a 0%, #c89828 100%);
+  border-color: #fff6d6;
+  color: #14100a;
+  box-shadow: 0 6px 20px rgba(212, 175, 55, 0.45);
 }
 
 .orbit-shirt-card[data-slot="0"] {

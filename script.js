@@ -63,7 +63,7 @@
   const HOME_SLIDES = [
     {
       // Post DgmqIXUjXuQ: Olive green, sage-grey pinstripe, deep maroon/plum, taupe/khaki
-      src: "assets/fitting/shirt-01.jpg",
+      src: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_640,c_limit/v1796918736/vbros/fitting/shirt-01.jpg",
       baseFilter: "none",
       caption: "Olive Vertical Pinstripe Shirt",
       shortName: "Olive Pinstripe",
@@ -76,7 +76,7 @@
     },
     {
       // Post Dgmq1MADa-G: Black/off-white, red/black, rust-orange/navy, dark green/navy
-      src: "assets/fitting/shirt-03-rugby.jpg",
+      src: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_640,c_limit/v1796918746/vbros/fitting/shirt-03-rugby.jpg",
       baseFilter: "none",
       caption: "Horizontal-Striped Rugby Collared Shirt",
       shortName: "Rugby Striped",
@@ -89,7 +89,7 @@
     },
     {
       // Post DgkaPFVEgGN: ONLY 2 real colors in post — Light washed blue denim & Solid black
-      src: "assets/fitting/shirt-04-daisy.jpg",
+      src: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_640,c_limit/v1796918751/vbros/fitting/shirt-04-daisy.jpg",
       baseFilter: "none",
       caption: "Embroidered Daisy Washed Denim Shirt",
       shortName: "Daisy Denim",
@@ -100,7 +100,7 @@
     },
     {
       // Post Dghw5TljTF7: Charcoal/black, maroon, brown, beige/cream, dark navy
-      src: "assets/fitting/shirt-05-starcheck.jpg",
+      src: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_640,c_limit/v1796918756/vbros/fitting/shirt-05-starcheck.jpg",
       baseFilter: "none",
       caption: "IMP STAR CHECK Semi-Drop Fit Shirt",
       shortName: "IMP Star Check",
@@ -114,7 +114,7 @@
     },
     {
       // Post DghlKV6Elo1: Maroon/plum, dark brown, cream/off-white, navy
-      src: "assets/fitting/shirt-06-maroon-stripe.jpg",
+      src: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_640,c_limit/v1796918762/vbros/fitting/shirt-06-maroon-stripe.jpg",
       baseFilter: "none",
       caption: "Maroon Vertical Pinstripe Shirt",
       shortName: "Maroon Pinstripe",
@@ -127,7 +127,7 @@
     },
     {
       // Post DgJpj81Ena0: Charcoal/black plaid, navy/white plaid, brown/rust plaid
-      src: "assets/fitting/shirt-07-plaid-flannel.jpg",
+      src: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_640,c_limit/v1796918769/vbros/fitting/shirt-07-plaid-flannel.jpg",
       baseFilter: "none",
       caption: "CULTSTUDIOS Plaid Flannel Overshirt",
       shortName: "Plaid Flannel",
@@ -139,7 +139,7 @@
     },
     {
       // Post DgMtwArldpz: Black/white gingham, yellow/white check, rust plaid, dark green plaid
-      src: "assets/fitting/shirt-08-gingham.jpg",
+      src: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_640,c_limit/v1796918774/vbros/fitting/shirt-08-gingham.jpg",
       baseFilter: "none",
       caption: "Black & White Gingham Check Shirt",
       shortName: "Gingham Check",
@@ -152,7 +152,7 @@
     },
     {
       // Post DgHIMHztnNj: Indigo blue wash, charcoal/black wash, burgundy/plum wash, light grey wash
-      src: "assets/fitting/shirt-02.jpg",
+      src: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_640,c_limit/v1796918741/vbros/fitting/shirt-02.jpg",
       baseFilter: "none",
       caption: "Indigo Acid-Wash Denim Shirt",
       shortName: "Acid-Wash Denim",
@@ -169,7 +169,7 @@
   const HOME_PANTS = [
     {
       // Post Dgo1JxkElSU — "LINEN PANTS" (Mocha/Taupe, White, Black, Dark Chocolate, Sand Beige, Cream)
-      src: "assets/fitting/vb-pant-01-linen.jpg",
+      src: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_640,c_limit/v1796918779/vbros/fitting/vb-pant-01-linen.jpg",
       baseFilter: "none",
       caption: "Relaxed Straight Linen Pants",
       shortName: "Linen Pants",
@@ -183,7 +183,7 @@
     },
     {
       // Post DggpAoxkvzj — Side-Tab Metal Buckle Pleated Wide-Leg Trousers (Rusty Chestnut, Cream, Dark Chocolate, Beige, Black)
-      src: "assets/fitting/vb-pant-02-sidetab.jpg",
+      src: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_640,c_limit/v1796918783/vbros/fitting/vb-pant-02-sidetab.jpg",
       baseFilter: "none",
       caption: "Side-Tab Pleated Tailored Trousers",
       shortName: "Side-Tab Pleated",
@@ -196,7 +196,7 @@
     },
     {
       // Post DgseHIdEko5 — "BOXY FIT & BAGGY JEANS" (ONLY 1 real color in post: Light-Blue Washed Denim)
-      src: "assets/fitting/vb-pant-03-baggy-jeans.jpg",
+      src: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_640,c_limit/v1796918791/vbros/fitting/vb-pant-03-baggy-jeans.jpg",
       baseFilter: "none",
       caption: "Light-Wash Loose Baggy Denim Jeans",
       shortName: "Baggy Jeans",
@@ -206,7 +206,7 @@
     },
     {
       // Post DgC-JVbEtx6 — CULT Elastic-Waist Drawstring Cotton-Twill Pants (Cream, Dark Chocolate, Black, Crisp White)
-      src: "assets/fitting/vb-pant-04-drawstring.jpg",
+      src: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_640,c_limit/v1796918795/vbros/fitting/vb-pant-04-drawstring.jpg",
       baseFilter: "none",
       caption: "CULT Drawstring Cotton-Twill Pants",
       shortName: "CULT Drawstring",
@@ -219,7 +219,7 @@
     },
     {
       // Post Df1zZJjkgwF — "IMP Pants" Ribbed Wide-Wale Corduroy Drawstring Pants (Camel Tan, Black, Cream)
-      src: "assets/fitting/vb-pant-05-corduroy.jpg",
+      src: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_640,c_limit/v1796918800/vbros/fitting/vb-pant-05-corduroy.jpg",
       baseFilter: "none",
       caption: "IMP Ribbed Corduroy Drawstring Pants",
       shortName: "IMP Corduroy",
@@ -231,7 +231,7 @@
     },
     {
       // Post DfrZkO4jYX8 — "korean fit" CULT Wide-Leg Pleated Suiting Trousers (Ash Grey, Dark Brown, Black)
-      src: "assets/fitting/vb-pant-06-korean.jpg",
+      src: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_640,c_limit/v1796918804/vbros/fitting/vb-pant-06-korean.jpg",
       baseFilter: "none",
       caption: "Korean-Fit Wide-Leg Pleated Trousers",
       shortName: "Korean-Fit Pleated",
@@ -568,15 +568,16 @@
       btn.setAttribute("aria-label", "Wear " + slide.caption);
 
       const badge = document.createElement("span");
-      badge.className = "orbit-shirt-badge";
-      badge.textContent = slide.isNew ? "NEW ARRIVAL" : "TAP TO WEAR";
+      badge.className = slide.isNew ? "orbit-shirt-badge is-new-arrival" : "orbit-shirt-badge";
+      badge.textContent = slide.isNew ? "★ NEW ARRIVAL" : "TAP TO WEAR";
       btn.appendChild(badge);
 
       const img = document.createElement("img");
       img.src = slide.src;
       img.alt = slide.caption + " — V BRO'S";
       img.decoding = "async";
-      img.loading = idx < 3 ? "eager" : "lazy";
+      img.loading = idx === 0 ? "eager" : "lazy";
+      if (idx === 0) img.setAttribute("fetchpriority", "high");
       if (slide.baseFilter && slide.baseFilter !== "none") {
         img.style.filter = slide.baseFilter;
       }
@@ -649,11 +650,18 @@
     if (fittingStatusPill) fittingStatusPill.textContent = "PLAIN";
     updateOwnerContactLink();
 
+    let userManuallySwitchedTab = false;
     if (tabShirtsBtn) {
-      tabShirtsBtn.addEventListener("click", () => switchOrbitMode("shirts"));
+      tabShirtsBtn.addEventListener("click", () => {
+        userManuallySwitchedTab = true;
+        switchOrbitMode("shirts");
+      });
     }
     if (tabPantsBtn) {
-      tabPantsBtn.addEventListener("click", () => switchOrbitMode("pants"));
+      tabPantsBtn.addEventListener("click", () => {
+        userManuallySwitchedTab = true;
+        switchOrbitMode("pants");
+      });
     }
 
     let orbitTimer = null;
@@ -708,43 +716,71 @@
 
     startOrbit();
 
+    function hydrateUploadedLooks(allUploads, hiddenList) {
+      const hiddenSet = new Set(Array.isArray(hiddenList) ? hiddenList : []);
+      const visibleDefaultShirts = HOME_SLIDES.filter((s) => !hiddenSet.has(s.src));
+      const visibleDefaultPants = HOME_PANTS.filter((p) => !hiddenSet.has(p.src));
+
+      const safeUploads = Array.isArray(allUploads) ? allUploads : [];
+      const uploadedShirts = safeUploads
+        .filter((item) => String(item.category || "").toLowerCase().trim() !== "pants")
+        .map((item) => ({
+          src: item.url,
+          caption: item.caption || "New Shirt — V BRO'S Men's Wear",
+          shortName: getShortName(item.caption || "New Shirt"),
+          isNew: true,
+          baseFilter: "none",
+          colors: [{ name: "Original", hex: "#d4af37", filter: "none" }]
+        }));
+
+      const uploadedPants = safeUploads
+        .filter((item) => String(item.category || "").toLowerCase().trim() === "pants")
+        .map((item) => ({
+          src: item.url,
+          caption: item.caption || "New Pant — V BRO'S Men's Wear",
+          shortName: getShortName(item.caption || "New Pant"),
+          isNew: true,
+          baseFilter: "none",
+          colors: [{ name: "Original", hex: "#d4af37", filter: "none" }]
+        }));
+
+      const combinedShirts = uploadedShirts.concat(visibleDefaultShirts);
+      const combinedPants = uploadedPants.concat(visibleDefaultPants);
+
+      if (combinedShirts.length > 0) shirtSlides = combinedShirts;
+      if (combinedPants.length > 0) pantSlides = combinedPants;
+
+      if (tabPantsBtn) {
+        tabPantsBtn.textContent = uploadedPants.length > 0 ? "PANTS · NEW" : "PANTS";
+      }
+      if (tabShirtsBtn) {
+        tabShirtsBtn.textContent = uploadedShirts.length > 0 ? "SHIRTS · NEW" : "SHIRTS";
+      }
+
+      if (safeUploads.length > 0 || hiddenSet.size > 0) {
+        if (safeUploads.length > 0 && !userManuallySwitchedTab) {
+          const newestCat =
+            String(safeUploads[0].category || "").toLowerCase().trim() === "pants"
+              ? "pants"
+              : "shirts";
+          switchOrbitMode(newestCat);
+        } else {
+          activeSlides = activeMode === "pants" ? pantSlides : shirtSlides;
+          activeIndex = 0;
+          buildOrbitDOM();
+        }
+        startOrbit();
+      }
+    }
+
     // Silently load newly uploaded shirts & pants + any hidden defaults from Vercel Blob (/api/looks)
     fetch("/api/looks", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (!data) return;
-        const hiddenSet = new Set(Array.isArray(data.hiddenDefaults) ? data.hiddenDefaults : []);
-        const visibleDefaultShirts = HOME_SLIDES.filter((s) => !hiddenSet.has(s.src));
-        const visibleDefaultPants = HOME_PANTS.filter((p) => !hiddenSet.has(p.src));
-
-        const allUploads = Array.isArray(data.looks) ? data.looks : [];
-        const uploadedShirts = allUploads
-          .filter((item) => item.category !== "pants")
-          .map((item) => ({
-            src: item.url,
-            caption: item.caption || "New Shirt — V BRO'S Men's Wear",
-            shortName: getShortName(item.caption || "New Shirt"),
-            isNew: true,
-            baseFilter: "none",
-            colors: [{ name: "Original", hex: "#d4af37", filter: "none" }]
-          }));
-
-        const uploadedPants = allUploads
-          .filter((item) => item.category === "pants")
-          .map((item) => ({
-            src: item.url,
-            caption: item.caption || "New Pant — V BRO'S Men's Wear",
-            shortName: getShortName(item.caption || "New Pant"),
-            isNew: true,
-            baseFilter: "none",
-            colors: [{ name: "Original", hex: "#d4af37", filter: "none" }]
-          }));
-
-        const combinedShirts = uploadedShirts.concat(visibleDefaultShirts);
-        const combinedPants = uploadedPants.concat(visibleDefaultPants);
-
-        if (combinedShirts.length > 0) shirtSlides = combinedShirts;
-        if (combinedPants.length > 0) pantSlides = combinedPants;
+        if (!data) {
+          throw new Error("no-api");
+        }
+        hydrateUploadedLooks(data.looks || [], data.hiddenDefaults || []);
 
         if (data.functionTheme && typeof applyFunctionTheme === "function") {
           try {
@@ -752,15 +788,15 @@
           } catch (_) {}
           applyFunctionTheme(data.functionTheme);
         }
-
-        if (allUploads.length > 0 || hiddenSet.size > 0) {
-          activeSlides = activeMode === "pants" ? pantSlides : shirtSlides;
-          activeIndex = 0;
-          buildOrbitDOM();
-        }
       })
       .catch(() => {
-        // Running locally or offline: built-in single shirts & pants continue smoothly
+        // Localhost preview fallback: read local admin uploads saved in localStorage
+        try {
+          const localUploads = JSON.parse(localStorage.getItem("vbros_local_uploads") || "[]");
+          if (Array.isArray(localUploads) && localUploads.length > 0) {
+            hydrateUploadedLooks(localUploads, []);
+          }
+        } catch (_) {}
       });
   }
 
@@ -1466,6 +1502,19 @@
     const introRing = document.getElementById("introMascotRing");
     const targetBadge = document.querySelector(".hero-brand .mascot-badge");
 
+    // Allow impatient/repeat visitors to tap anywhere on the curtain to skip straight to Home
+    curtain.addEventListener(
+      "click",
+      () => {
+        curtain.classList.add("is-hidden");
+        document.body.classList.add("intro-done");
+        setTimeout(() => {
+          if (curtain.parentNode) curtain.remove();
+        }, 450);
+      },
+      { once: true }
+    );
+
     // Wait 2 paint frames so cold-load CSS layout & viewport dimensions are 100% settled
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
@@ -1480,10 +1529,11 @@
             }, 200);
           },
           () => {
-            // 2. Hold so V BRO'S + MEN'S WEAR + Function Message shine, then slowly glide Function Logo to top-center
+            // 2. Hold briefly so V BRO'S + Function Message shine, then glide smoothly to top-center
             const introBanner = document.getElementById("introFunctionBanner");
-            const holdMs = introBanner && !introBanner.hidden ? 1850 : 1250;
+            const holdMs = introBanner && !introBanner.hidden ? 1500 : 850;
             setTimeout(() => {
+              if (!document.body.contains(curtain) || curtain.classList.contains("is-hidden")) return;
               if (introRing && targetBadge) {
                 const fromRect = introRing.getBoundingClientRect();
                 const toRect = targetBadge.getBoundingClientRect();
@@ -1509,11 +1559,12 @@
               // 3. Seamlessly hand off to the animated top-center logo once docked
               setTimeout(() => {
                 curtain.classList.add("is-hidden");
+                document.body.classList.add("intro-done");
                 setTimeout(() => {
-                  curtain.remove();
-                }, 600);
-              }, 2220);
-            }, 1250);
+                  if (curtain.parentNode) curtain.remove();
+                }, 480);
+              }, 1180);
+            }, holdMs);
           }
         );
       });
@@ -1663,35 +1714,35 @@
   const FUNCTION_PRESETS = {
     christmas: {
       label: "🎄 MERRY CHRISTMAS · FESTIVE EDITION",
-      imgSrc: "assets/logos/logo-christmas.jpg"
+      imgSrc: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_360,c_limit/v1796918815/vbros/logos/logo-christmas.jpg"
     },
     newyear: {
       label: "✨ HAPPY NEW YEAR · NEW ARRIVALS",
-      imgSrc: "assets/logos/logo-newyear.jpg"
+      imgSrc: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_360,c_limit/v1796918828/vbros/logos/logo-newyear.jpg"
     },
     pongal: {
       label: "🌾 HAPPY PONGAL · FESTIVE WEAR",
-      imgSrc: "assets/logos/logo-pongal.jpg"
+      imgSrc: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_360,c_limit/v1796920298/vbros/logos/logo-pongal.jpg"
     },
     ramzan: {
       label: "🌙 EID MUBARAK · FESTIVE COLLECTION",
-      imgSrc: "assets/logos/logo-ramzan.jpg"
+      imgSrc: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_360,c_limit/v1796918841/vbros/logos/logo-ramzan.jpg"
     },
     diwali: {
       label: "🪔 HAPPY DIWALI · FESTIVE EDITION",
-      imgSrc: "assets/logos/logo-diwali.jpg"
+      imgSrc: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_360,c_limit/v1796918819/vbros/logos/logo-diwali.jpg"
     },
     onam: {
       label: "🌸 HAPPY ONAM · FESTIVE COLLECTION",
-      imgSrc: "assets/logos/logo-onam.jpg"
+      imgSrc: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_360,c_limit/v1796918833/vbros/logos/logo-onam.jpg"
     },
     independence: {
       label: "🇮🇳 PROUDLY INDIAN · FESTIVE SPECIAL",
-      imgSrc: "assets/logos/logo-independence.jpg"
+      imgSrc: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_360,c_limit/v1796918823/vbros/logos/logo-independence.jpg"
     },
     anniversary: {
       label: "👑 SPECIAL CELEBRATION · GRAND OFFER IN STORE",
-      imgSrc: "assets/logos/logo-anniversary.png"
+      imgSrc: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_360,c_limit/v1796918810/vbros/logos/logo-anniversary.png"
     }
   };
 
@@ -1742,13 +1793,28 @@
     const introRingEl = document.getElementById("introMascotRing");
     const introHatSlot = document.getElementById("introFestivalHatSlot");
     const introBannerEl = document.getElementById("introFunctionBanner");
+    const topRibbonEl = document.getElementById("festivalTopRibbon");
+    const topRibbonTextEl = document.getElementById("festivalTopRibbonText");
+    const topRibbonCloseBtn = document.getElementById("festivalTopRibbonClose");
     if (!hatSlot) return;
+
+    if (topRibbonCloseBtn && !topRibbonCloseBtn.dataset.wired) {
+      topRibbonCloseBtn.dataset.wired = "1";
+      topRibbonCloseBtn.addEventListener("click", () => {
+        if (topRibbonEl) {
+          topRibbonEl.classList.remove("is-ready");
+          setTimeout(() => {
+            topRibbonEl.hidden = true;
+          }, 350);
+        }
+      });
+    }
 
     // Reset prior custom logo / hat / festival attributes on BOTH Opening Logo & Main Header Logo
     document.body.removeAttribute("data-festival");
     hatSlot.innerHTML = "";
     if (introHatSlot) introHatSlot.innerHTML = "";
-    // Hide message on second page (main Home page) permanently per user request
+    // Keep inline hero banner hidden so Fitting Room alignment NEVER shifts
     if (bannerEl) {
       bannerEl.hidden = true;
       bannerEl.textContent = "";
@@ -1756,6 +1822,11 @@
     if (introBannerEl) {
       introBannerEl.hidden = true;
       introBannerEl.textContent = "";
+    }
+    if (topRibbonEl && topRibbonTextEl) {
+      topRibbonEl.classList.remove("is-ready");
+      topRibbonEl.hidden = true;
+      topRibbonTextEl.textContent = "";
     }
     [badgeEl, introRingEl].forEach((ring) => {
       if (!ring) return;
@@ -1779,15 +1850,24 @@
       customLogoUrl = String(savedConfig.customLogoUrl || "").trim();
     }
 
-    function showIntroOnlyMessage(msgText) {
-      if (introBannerEl && msgText) {
+    function showIntroAndRibbonMessage(msgText) {
+      if (!msgText) return;
+      if (introBannerEl) {
         introBannerEl.textContent = msgText;
         introBannerEl.hidden = false;
+      }
+      if (topRibbonEl && topRibbonTextEl) {
+        topRibbonTextEl.textContent = msgText;
+        topRibbonEl.hidden = false;
+        requestAnimationFrame(() => topRibbonEl.classList.add("is-ready"));
+        if (!document.getElementById("introCurtain")) {
+          document.body.classList.add("intro-done");
+        }
       }
     }
 
     if (themeId === "none") {
-      showIntroOnlyMessage(customMessage);
+      showIntroAndRibbonMessage(customMessage);
       return;
     }
 
@@ -1804,13 +1884,13 @@
           ring.appendChild(img);
         });
       }
-      showIntroOnlyMessage(customMessage);
+      showIntroAndRibbonMessage(customMessage);
       return;
     }
 
     const resolvedId = themeId === "auto" ? detectFestivalByDate(new Date()) : themeId;
     if (!resolvedId || !FUNCTION_PRESETS[resolvedId]) {
-      showIntroOnlyMessage(customMessage);
+      showIntroAndRibbonMessage(customMessage);
       return;
     }
 
@@ -1834,8 +1914,8 @@
       if (introHatSlot) introHatSlot.innerHTML = preset.svg;
     }
 
-    // Show Function Message ONLY when the opening logo appears (not on the second page!)
-    showIntroOnlyMessage(customMessage || preset.label);
+    // Show Function Message during opening logo reveal AND in slim floating top offer ribbon (0px layout shift)
+    showIntroAndRibbonMessage(customMessage || preset.label);
   }
 
   // =========================================================================
@@ -1862,7 +1942,7 @@
     let H = 0;
     let isSmall = false;
     function resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       W = window.innerWidth;
       H = window.innerHeight;
       isSmall = W < 640;
@@ -2282,10 +2362,8 @@
         ctx.globalCompositeOperation = "lighter";
         ctx.globalAlpha = A * Math.max(0, Math.min(1, p.y / H + 0.2));
         ctx.fillStyle = p.color;
-        ctx.shadowColor = p.color;
-        ctx.shadowBlur = 8;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, TAU);
+        ctx.arc(p.x, p.y, p.r * 1.4, 0, TAU);
         ctx.fill();
       }
       ctx.restore();
@@ -2314,7 +2392,7 @@
       const cfg = SCENES[scene];
       if (curtain.classList.contains("is-docking") || curtain.classList.contains("is-hidden")) {
         if (!fadeStart) fadeStart = now;
-        A = Math.max(0, 1 - (now - fadeStart) / 1800);
+        A = Math.max(0, 1 - (now - fadeStart) / 1000);
       } else {
         A = 1;
       }
@@ -2448,8 +2526,16 @@
   initFestivalTheme();
   initIntroCurtain();
   initFestivalFx();
-  initWaterRippleEffect();
   hydrateLinks();
   wireInteractions();
   initHomeAutoScroll();
+  // Defer water-ripple canvas allocation until first interaction or after initial paint settles
+  let rippleBooted = false;
+  const bootRippleOnce = () => {
+    if (rippleBooted) return;
+    rippleBooted = true;
+    initWaterRippleEffect();
+  };
+  window.addEventListener("pointerdown", bootRippleOnce, { once: true, passive: true });
+  setTimeout(bootRippleOnce, 2200);
 })();

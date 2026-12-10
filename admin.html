@@ -324,10 +324,10 @@
       <p class="status" id="statusMsg"></p>
     </section>
 
-    <!-- Live Uploaded Shirts -->
+    <!-- Live Uploaded Shirts & Pants -->
     <section class="panel">
-      <h2>Live Uploaded Shirts</h2>
-      <p class="sub">Your uploaded shop photos appear first in the Home carousel.</p>
+      <h2>Live Uploaded Shirts &amp; Pants</h2>
+      <p class="sub">Your uploaded shop photos appear first in the <strong>SHIRTS</strong> or <strong>PANTS</strong> tab on the Home page.</p>
       <div id="liveLooksContainer">
         <p class="empty-msg">Loading uploaded looks…</p>
       </div>
@@ -355,20 +355,20 @@
     const defaultLooksContainer = document.getElementById("defaultLooksContainer");
 
     const BUILTIN_DEFAULTS = [
-      { src: "assets/fitting/shirt-01.jpg", caption: "[SHIRT] Olive Vertical Pinstripe Shirt" },
-      { src: "assets/fitting/shirt-03-rugby.jpg", caption: "[SHIRT] Horizontal-Striped Rugby Collared Shirt" },
-      { src: "assets/fitting/shirt-04-daisy.jpg", caption: "[SHIRT] Embroidered Daisy Washed Denim Shirt" },
-      { src: "assets/fitting/shirt-05-starcheck.jpg", caption: "[SHIRT] IMP STAR CHECK Semi-Drop Fit Shirt" },
-      { src: "assets/fitting/shirt-06-maroon-stripe.jpg", caption: "[SHIRT] Maroon Vertical Pinstripe Shirt" },
-      { src: "assets/fitting/shirt-07-plaid-flannel.jpg", caption: "[SHIRT] CULTSTUDIOS Plaid Flannel Overshirt" },
-      { src: "assets/fitting/shirt-08-gingham.jpg", caption: "[SHIRT] Black & White Gingham Check Shirt" },
-      { src: "assets/fitting/shirt-02.jpg", caption: "[SHIRT] Indigo Acid-Wash Denim Shirt" },
-      { src: "assets/fitting/vb-pant-01-linen.jpg", caption: "[PANT] Relaxed Straight Linen Pants" },
-      { src: "assets/fitting/vb-pant-02-sidetab.jpg", caption: "[PANT] Side-Tab Pleated Tailored Trousers" },
-      { src: "assets/fitting/vb-pant-03-baggy-jeans.jpg", caption: "[PANT] Light-Wash Loose Baggy Denim Jeans" },
-      { src: "assets/fitting/vb-pant-04-drawstring.jpg", caption: "[PANT] CULT Drawstring Cotton-Twill Pants" },
-      { src: "assets/fitting/vb-pant-05-corduroy.jpg", caption: "[PANT] IMP Ribbed Corduroy Drawstring Pants" },
-      { src: "assets/fitting/vb-pant-06-korean.jpg", caption: "[PANT] Korean-Fit Wide-Leg Pleated Trousers" }
+      { src: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_640,c_limit/v1796918736/vbros/fitting/shirt-01.jpg", caption: "[SHIRT] Olive Vertical Pinstripe Shirt" },
+      { src: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_640,c_limit/v1796918746/vbros/fitting/shirt-03-rugby.jpg", caption: "[SHIRT] Horizontal-Striped Rugby Collared Shirt" },
+      { src: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_640,c_limit/v1796918751/vbros/fitting/shirt-04-daisy.jpg", caption: "[SHIRT] Embroidered Daisy Washed Denim Shirt" },
+      { src: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_640,c_limit/v1796918756/vbros/fitting/shirt-05-starcheck.jpg", caption: "[SHIRT] IMP STAR CHECK Semi-Drop Fit Shirt" },
+      { src: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_640,c_limit/v1796918762/vbros/fitting/shirt-06-maroon-stripe.jpg", caption: "[SHIRT] Maroon Vertical Pinstripe Shirt" },
+      { src: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_640,c_limit/v1796918769/vbros/fitting/shirt-07-plaid-flannel.jpg", caption: "[SHIRT] CULTSTUDIOS Plaid Flannel Overshirt" },
+      { src: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_640,c_limit/v1796918774/vbros/fitting/shirt-08-gingham.jpg", caption: "[SHIRT] Black & White Gingham Check Shirt" },
+      { src: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_640,c_limit/v1796918741/vbros/fitting/shirt-02.jpg", caption: "[SHIRT] Indigo Acid-Wash Denim Shirt" },
+      { src: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_640,c_limit/v1796918779/vbros/fitting/vb-pant-01-linen.jpg", caption: "[PANT] Relaxed Straight Linen Pants" },
+      { src: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_640,c_limit/v1796918783/vbros/fitting/vb-pant-02-sidetab.jpg", caption: "[PANT] Side-Tab Pleated Tailored Trousers" },
+      { src: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_640,c_limit/v1796918791/vbros/fitting/vb-pant-03-baggy-jeans.jpg", caption: "[PANT] Light-Wash Loose Baggy Denim Jeans" },
+      { src: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_640,c_limit/v1796918795/vbros/fitting/vb-pant-04-drawstring.jpg", caption: "[PANT] CULT Drawstring Cotton-Twill Pants" },
+      { src: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_640,c_limit/v1796918800/vbros/fitting/vb-pant-05-corduroy.jpg", caption: "[PANT] IMP Ribbed Corduroy Drawstring Pants" },
+      { src: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_640,c_limit/v1796918804/vbros/fitting/vb-pant-06-korean.jpg", caption: "[PANT] Korean-Fit Wide-Leg Pleated Trousers" }
     ];
 
     let compressedBase64 = "";
@@ -468,6 +468,9 @@
         ""
       );
 
+      const selectedCategory = categorySelect && categorySelect.value === "pants" ? "pants" : "shirts";
+      const finalCaption = captionInput.value.trim() || "New Arrival — V BRO'S Men's Wear";
+
       try {
         const res = await fetch("/api/looks", {
           method: "POST",
@@ -478,8 +481,8 @@
           body: JSON.stringify({
             imageBase64: compressedBase64,
             contentType: "image/jpeg",
-            category: categorySelect ? categorySelect.value : "shirts",
-            caption: captionInput.value.trim() || "New Arrival — V BRO'S Men's Wear",
+            category: selectedCategory,
+            caption: finalCaption,
             tryOnModel: useTryOn
           })
         });
@@ -489,27 +492,59 @@
           throw new Error(data.error || "Upload failed.");
         }
 
-        setStatus("Uploaded! Your new shirt is now live on the Home page.", "ok");
+        setStatus(
+          selectedCategory === "pants"
+            ? "Uploaded! Your new pant is now live in the PANTS tab on the Home page."
+            : "Uploaded! Your new shirt is now live in the SHIRTS tab on the Home page.",
+          "ok"
+        );
         compressedBase64 = "";
         fileInput.value = "";
         captionInput.value = "";
         dropzone.classList.remove("has-preview");
         await loadLiveLooks();
       } catch (err) {
-        setStatus(err.message || "Upload failed.", "err");
+        const isLocal = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+        if (isLocal) {
+          try {
+            const localList = JSON.parse(localStorage.getItem("vbros_local_uploads") || "[]");
+            localList.unshift({
+              url: compressedBase64,
+              category: selectedCategory,
+              caption: finalCaption,
+              uploadedAt: new Date().toISOString()
+            });
+            localStorage.setItem("vbros_local_uploads", JSON.stringify(localList.slice(0, 12)));
+            setStatus(
+              selectedCategory === "pants"
+                ? "Saved for local preview! Open the Home page → tap PANTS tab to see it."
+                : "Saved for local preview! Open the Home page → SHIRTS tab to see it.",
+              "ok"
+            );
+            compressedBase64 = "";
+            fileInput.value = "";
+            captionInput.value = "";
+            dropzone.classList.remove("has-preview");
+            await loadLiveLooks();
+          } catch (_) {
+            setStatus(err.message || "Upload failed.", "err");
+          }
+        } else {
+          setStatus(err.message || "Upload failed.", "err");
+        }
       } finally {
         uploadBtn.disabled = false;
       }
     });
 
-    async function deleteLook(url) {
+    async function deleteLook(url, publicId) {
       const password = passwordInput.value.trim();
       if (!password) {
         setStatus("Enter your admin password above before deleting.", "err");
         passwordInput.focus();
         return;
       }
-      if (!confirm("Remove this shirt from the live Home carousel?")) return;
+      if (!confirm("Remove this garment from the live Home carousel?")) return;
 
       try {
         const res = await fetch("/api/looks", {
@@ -518,11 +553,11 @@
             "Content-Type": "application/json",
             "x-admin-password": password
           },
-          body: JSON.stringify({ url })
+          body: JSON.stringify({ url, publicId })
         });
         const data = await safeJson(res);
         if (!res.ok) throw new Error(data.error || "Delete failed.");
-        setStatus("Shirt removed from live carousel.", "ok");
+        setStatus("Garment removed from live carousel.", "ok");
         await loadLiveLooks();
       } catch (err) {
         setStatus(err.message || "Could not delete.", "err");
@@ -604,7 +639,7 @@
 
     async function loadLiveLooks() {
       try {
-        const res = await fetch("/api/looks");
+        const res = await fetch("/api/looks?fresh=1", { cache: "no-store" });
         const data = await res.json();
         const looks = data.looks || [];
         renderDefaultLooks(data.hiddenDefaults || []);
@@ -614,55 +649,80 @@
 
         if (!data.configured) {
           liveLooksContainer.innerHTML =
-            '<p class="empty-msg">Vercel Blob storage is not connected yet. Connect a Blob Store in your Vercel Dashboard → Storage, then redeploy.</p>';
+            '<p class="empty-msg">Cloudinary is not connected yet. Add <strong>CLOUDINARY_CLOUD_NAME</strong>, <strong>CLOUDINARY_API_KEY</strong>, and <strong>CLOUDINARY_API_SECRET</strong> in Vercel Dashboard → Settings → Environment Variables, then redeploy.</p>';
           return;
         }
 
         if (looks.length === 0) {
           liveLooksContainer.innerHTML =
-            '<p class="empty-msg">No uploaded shirts yet. Upload your first new arrival above!</p>';
+            '<p class="empty-msg">No uploaded shirts or pants yet. Upload your first new arrival above!</p>';
           return;
         }
 
-        const grid = document.createElement("div");
-        grid.className = "looks-grid";
-
-        looks.forEach((item) => {
-          const card = document.createElement("div");
-          card.className = "look-item";
-
-          const img = document.createElement("img");
-          img.src = item.url;
-          img.alt = item.caption;
-          img.loading = "lazy";
-
-          const info = document.createElement("div");
-          info.className = "look-info";
-
-          const cap = document.createElement("p");
-          cap.className = "look-cap";
-          cap.textContent = item.caption;
-
-          const delBtn = document.createElement("button");
-          delBtn.type = "button";
-          delBtn.className = "btn-del";
-          delBtn.textContent = "Delete";
-          delBtn.addEventListener("click", () => deleteLook(item.url));
-
-          info.appendChild(cap);
-          info.appendChild(delBtn);
-          card.appendChild(img);
-          card.appendChild(info);
-          grid.appendChild(card);
-        });
-
-        liveLooksContainer.innerHTML = "";
-        liveLooksContainer.appendChild(grid);
+        renderUploadedGrid(looks, false);
       } catch (_) {
         renderDefaultLooks([]);
-        liveLooksContainer.innerHTML =
-          '<p class="empty-msg">Admin uploads work once deployed to Vercel with Blob storage connected.</p>';
+        let localLooks = [];
+        try {
+          localLooks = JSON.parse(localStorage.getItem("vbros_local_uploads") || "[]");
+        } catch (_) {}
+        if (localLooks.length > 0) {
+          renderUploadedGrid(localLooks, true);
+        } else {
+          liveLooksContainer.innerHTML =
+            '<p class="empty-msg">Admin uploads work live on Vercel (and save to local preview when testing on localhost).</p>';
+        }
       }
+    }
+
+    function renderUploadedGrid(looks, isLocalMode) {
+      const grid = document.createElement("div");
+      grid.className = "looks-grid";
+
+      looks.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "look-item";
+
+        const img = document.createElement("img");
+        img.src = item.url;
+        img.alt = item.caption;
+        img.loading = "lazy";
+
+        const info = document.createElement("div");
+        info.className = "look-info";
+
+        const isPant = String(item.category || "").toLowerCase() === "pants";
+        const cap = document.createElement("p");
+        cap.className = "look-cap";
+        cap.textContent = (isPant ? "[PANT] " : "[SHIRT] ") + (item.caption || "New Arrival");
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn-del";
+        delBtn.textContent = "Delete";
+        delBtn.addEventListener("click", () => {
+          if (isLocalMode) {
+            try {
+              const cur = JSON.parse(localStorage.getItem("vbros_local_uploads") || "[]");
+              cur.splice(idx, 1);
+              localStorage.setItem("vbros_local_uploads", JSON.stringify(cur));
+              setStatus("Removed from local preview.", "ok");
+              loadLiveLooks();
+            } catch (_) {}
+          } else {
+            deleteLook(item.url, item.publicId);
+          }
+        });
+
+        info.appendChild(cap);
+        info.appendChild(delBtn);
+        card.appendChild(img);
+        card.appendChild(info);
+        grid.appendChild(card);
+      });
+
+      liveLooksContainer.innerHTML = "";
+      liveLooksContainer.appendChild(grid);
     }
 
     // ==================== FUNCTION LOGO & FUNCTION MESSAGE MANAGER ====================
@@ -691,20 +751,21 @@
     };
 
     const PRESET_IMAGES = {
-      christmas: "assets/logos/logo-christmas.jpg",
-      diwali: "assets/logos/logo-diwali.jpg",
-      ramzan: "assets/logos/logo-ramzan.jpg",
-      pongal: "assets/logos/logo-pongal.jpg",
-      newyear: "assets/logos/logo-newyear.jpg",
-      onam: "assets/logos/logo-onam.jpg",
-      independence: "assets/logos/logo-independence.jpg",
-      anniversary: "assets/logos/logo-anniversary.png"
+      christmas: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_360,c_limit/v1796918815/vbros/logos/logo-christmas.jpg",
+      diwali: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_360,c_limit/v1796918819/vbros/logos/logo-diwali.jpg",
+      ramzan: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_360,c_limit/v1796918841/vbros/logos/logo-ramzan.jpg",
+      pongal: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_360,c_limit/v1796920298/vbros/logos/logo-pongal.jpg",
+      newyear: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_360,c_limit/v1796918828/vbros/logos/logo-newyear.jpg",
+      onam: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_360,c_limit/v1796918833/vbros/logos/logo-onam.jpg",
+      independence: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_360,c_limit/v1796918823/vbros/logos/logo-independence.jpg",
+      anniversary: "https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_360,c_limit/v1796918810/vbros/logos/logo-anniversary.png"
     };
 
     const PRESET_CLIP_PATHS = {
       ramzan: "circle(47.2% at 50% 49.5%)",
       onam: "ellipse(48.8% 47.2% at 49.8% 48.6%)",
       independence: "ellipse(41.0% 40.6% at 49.7% 47.7%)",
+      pongal: "ellipse(45.1% 45.7% at 50.1% 48.6%)",
       diwali: "circle(48.6% at 50% 50%)",
       newyear: "ellipse(49.1% 47.9% at 49.8% 49.2%)"
     };
