@@ -136,6 +136,7 @@
         phoneHref: "tel:+918900941410"
       },
       links: {
+        waChannel: "https://whatsapp.com/channel/0029VbDghmB90x2xcZxcyh1w",
         whatsapp:
           "https://wa.me/918900941410?text=Hi%20V%20BRO%27S%20Bhathu%20Basti%2C%20I%20found%20you%20via%20your%20QR%20page.%20",
         waCatalogue: "https://wa.me/c/918900941410",
@@ -184,6 +185,7 @@
         phoneHref: "tel:+918900941410"
       },
       links: {
+        waChannel: "https://whatsapp.com/channel/0029VbDghmB90x2xcZxcyh1w",
         whatsapp:
           "https://wa.me/918900941410?text=Hi%20V%20BRO%27S%20Bambooflat%2C%20I%20found%20you%20via%20your%20QR%20page.%20",
         waCatalogue: "https://wa.me/c/918900941410",

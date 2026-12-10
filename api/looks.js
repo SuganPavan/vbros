@@ -4,6 +4,7 @@ import path from "node:path";
 
 const PREFIX = "looks/";
 const HIDDEN_BLOB_PATH = "looks/hidden-defaults.json";
+const FUNCTION_THEME_BLOB_PATH = "looks/function-theme.json";
 
 function getBlobToken() {
   if (process.env.BLOB_READ_WRITE_TOKEN) return process.env.BLOB_READ_WRITE_TOKEN;
@@ -111,6 +112,19 @@ async function readHiddenDefaults(token) {
   }
 }
 
+async function readFunctionTheme(token) {
+  try {
+    const { blobs } = await list({ prefix: FUNCTION_THEME_BLOB_PATH, token });
+    const match = blobs.find((b) => b.pathname === FUNCTION_THEME_BLOB_PATH);
+    if (!match) return null;
+    const resp = await fetch(match.url, { cache: "no-store" });
+    if (!resp.ok) return null;
+    return await resp.json();
+  } catch (_) {
+    return null;
+  }
+}
+
 function getAdminPassword() {
   return process.env.ADMIN_PASSWORD || "vbros2026";
 }
@@ -128,20 +142,28 @@ function encodeCaptionSlug(caption) {
   return Buffer.from(clean, "utf8").toString("base64url");
 }
 
-function decodeCaptionFromPathname(pathname) {
+function decodeMetaFromPathname(pathname) {
   try {
     const file = pathname.replace(PREFIX, "");
     const dotIdx = file.lastIndexOf(".");
     const base = dotIdx > 0 ? file.slice(0, dotIdx) : file;
     const parts = base.split("__");
+    if (parts.length >= 3 && (parts[1] === "shirts" || parts[1] === "pants")) {
+      const encoded = parts[2].replace(/-[A-Za-z0-9]{7,}$/, "");
+      const decoded = Buffer.from(encoded, "base64url").toString("utf8").trim();
+      return {
+        category: parts[1],
+        caption: decoded || "New Arrival — V BRO'S Men's Wear"
+      };
+    }
     if (parts.length >= 2) {
-      // Strip Vercel random suffix if present (e.g. -AbCdEf12)
+      // Backward-compatible with 2-part pathnames (defaults to shirts)
       const encoded = parts[1].replace(/-[A-Za-z0-9]{7,}$/, "");
       const decoded = Buffer.from(encoded, "base64url").toString("utf8").trim();
-      if (decoded) return decoded;
+      if (decoded) return { category: "shirts", caption: decoded };
     }
   } catch (_) {}
-  return "New Arrival — V BRO'S Men's Wear";
+  return { category: "shirts", caption: "New Arrival — V BRO'S Men's Wear" };
 }
 
 export default async function handler(req, res) {
@@ -156,32 +178,81 @@ export default async function handler(req, res) {
   }
 
   try {
-    // 1. GET /api/looks — Public list of uploaded shirts + hidden default list
+    // 1. GET /api/looks — Public list of uploaded shirts/pants + hidden defaults + active function logo/message
     if (req.method === "GET") {
-      const [{ blobs }, hiddenDefaults] = await Promise.all([
+      const [{ blobs }, hiddenDefaults, functionTheme] = await Promise.all([
         list({ prefix: PREFIX, token }),
-        readHiddenDefaults(token)
+        readHiddenDefaults(token),
+        readFunctionTheme(token)
       ]);
       const looks = blobs
-        .filter((b) => /\.(jpe?g|png|webp)$/i.test(b.pathname))
+        .filter((b) => /\.(jpe?g|png|webp)$/i.test(b.pathname) && !b.pathname.startsWith("looks/function-logo-"))
         .sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt))
-        .map((b) => ({
-          url: b.url,
-          pathname: b.pathname,
-          caption: decodeCaptionFromPathname(b.pathname),
-          uploadedAt: b.uploadedAt
-        }));
-      return res.status(200).json({ looks, hiddenDefaults, configured: true });
+        .map((b) => {
+          const meta = decodeMetaFromPathname(b.pathname);
+          return {
+            url: b.url,
+            pathname: b.pathname,
+            category: meta.category,
+            caption: meta.caption,
+            uploadedAt: b.uploadedAt
+          };
+        });
+      return res.status(200).json({ looks, hiddenDefaults, functionTheme, configured: true });
     }
 
-    // 2. POST /api/looks — Password-protected shirt upload from /admin
+    // 1B. PUT /api/looks — Save editable Function Logo preset / custom logo image + Function Message
+    if (req.method === "PUT") {
+      if (!isAuthorized(req)) {
+        return res.status(401).json({ error: "Incorrect admin password." });
+      }
+      const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
+      const { themeId, message, customLogoBase64, customLogoUrl } = body;
+
+      let finalLogoUrl = typeof customLogoUrl === "string" ? customLogoUrl : "";
+      if (customLogoBase64 && typeof customLogoBase64 === "string") {
+        const raw = customLogoBase64.includes(",") ? customLogoBase64.split(",")[1] : customLogoBase64;
+        const buf = Buffer.from(raw, "base64");
+        const isPng = customLogoBase64.startsWith("data:image/png");
+        const logoBlob = await put(
+          "looks/function-logo-" + Date.now() + (isPng ? ".png" : ".jpg"),
+          buf,
+          {
+            access: "public",
+            contentType: isPng ? "image/png" : "image/jpeg",
+            addRandomSuffix: false,
+            token
+          }
+        );
+        finalLogoUrl = logoBlob.url;
+      }
+
+      const payload = {
+        themeId: String(themeId || "auto").trim(),
+        message: String(message || "").trim().slice(0, 120),
+        customLogoUrl: finalLogoUrl,
+        updatedAt: new Date().toISOString()
+      };
+
+      await put(FUNCTION_THEME_BLOB_PATH, JSON.stringify(payload), {
+        access: "public",
+        contentType: "application/json",
+        addRandomSuffix: false,
+        allowOverwrite: true,
+        token
+      });
+
+      return res.status(200).json({ ok: true, functionTheme: payload });
+    }
+
+    // 2. POST /api/looks — Password-protected shirt or pant upload from /admin
     if (req.method === "POST") {
       if (!isAuthorized(req)) {
         return res.status(401).json({ error: "Incorrect admin password." });
       }
 
       const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
-      const { imageBase64, contentType, caption, tryOnModel } = body;
+      const { imageBase64, contentType, caption, category, tryOnModel } = body;
 
       if (!imageBase64 || typeof imageBase64 !== "string") {
         return res.status(400).json({ error: "Missing image data." });
@@ -207,8 +278,9 @@ export default async function handler(req, res) {
       }
 
       const ext = mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg";
+      const safeCategory = category === "pants" ? "pants" : "shirts";
       const slug = encodeCaptionSlug(caption);
-      const pathname = PREFIX + Date.now() + "__" + slug + "." + ext;
+      const pathname = PREFIX + Date.now() + "__" + safeCategory + "__" + slug + "." + ext;
 
       const blob = await put(pathname, buffer, {
         access: "public",
@@ -222,6 +294,7 @@ export default async function handler(req, res) {
         look: {
           url: blob.url,
           pathname: blob.pathname,
+          category: safeCategory,
           caption: caption ? String(caption).trim() : "New Arrival — V BRO'S Men's Wear"
         }
       });

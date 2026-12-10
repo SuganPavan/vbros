@@ -86,6 +86,50 @@ a {
   opacity: 0;
 }
 
+/* Festival background effects layer (sits above the backdrop, below the logo) */
+.festival-fx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+  display: block;
+}
+
+/* Festival-tinted intro backdrops */
+body[data-festival="diwali"] .intro-curtain::before {
+  background: radial-gradient(circle at 50% 45%, #3d1f08 0%, #120904 72%);
+}
+body[data-festival="newyear"] .intro-curtain::before {
+  background: radial-gradient(circle at 50% 42%, #231a3a 0%, #07060f 74%);
+}
+body[data-festival="christmas"] .intro-curtain::before {
+  background:
+    radial-gradient(circle at 12% 100%, rgba(180, 30, 40, 0.28) 0%, transparent 45%),
+    radial-gradient(circle at 88% 100%, rgba(30, 110, 60, 0.28) 0%, transparent 45%),
+    radial-gradient(circle at 50% 45%, #1f1a14 0%, #090807 72%);
+}
+body[data-festival="pongal"] .intro-curtain::before {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 190, 60, 0.26) 0%, transparent 50%),
+    radial-gradient(circle at 50% 45%, #33240a 0%, #0d0904 72%);
+}
+body[data-festival="ramzan"] .intro-curtain::before {
+  background: radial-gradient(circle at 50% 45%, #0f2c25 0%, #04100c 74%);
+}
+body[data-festival="onam"] .intro-curtain::before {
+  background:
+    radial-gradient(circle at 50% 100%, rgba(255, 170, 40, 0.22) 0%, transparent 50%),
+    radial-gradient(circle at 50% 45%, #2b2509 0%, #0b0904 72%);
+}
+body[data-festival="independence"] .intro-curtain::before {
+  background:
+    radial-gradient(circle at 0% 0%, rgba(255, 153, 51, 0.24) 0%, transparent 48%),
+    radial-gradient(circle at 100% 100%, rgba(19, 136, 8, 0.24) 0%, transparent 48%),
+    radial-gradient(circle at 50% 45%, #1c1a16 0%, #080807 72%);
+}
+
 .intro-curtain.is-hidden {
   opacity: 0;
   visibility: hidden;
@@ -116,8 +160,9 @@ a {
 
 .intro-curtain.is-docking .intro-brand-name,
 .intro-curtain.is-docking .intro-stitch-rule,
-.intro-curtain.is-docking .intro-company-sub {
-  opacity: 0;
+.intro-curtain.is-docking .intro-company-sub,
+.intro-curtain.is-docking .intro-function-banner {
+  opacity: 0 !important;
   transition: opacity 0.65s ease;
 }
 
@@ -136,13 +181,161 @@ a {
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
+  overflow: visible;
   opacity: 0;
   transform: scale(0.35) rotate(-14deg);
   transition:
     transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1),
     opacity 0.25s ease;
   will-change: transform, opacity;
+}
+
+.intro-sheen-clip {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.intro-festival-hat-slot {
+  position: absolute;
+  top: -46px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 112px;
+  height: 74px;
+  z-index: 6;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.6));
+}
+
+.intro-festival-hat-slot svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.intro-mascot-ring .custom-function-logo,
+.mascot-badge .custom-function-logo {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 50%;
+  display: block;
+}
+
+.intro-mascot-ring.has-custom-logo .intro-mascot-svg,
+.mascot-badge.has-custom-logo .hero-mascot-svg {
+  display: none;
+}
+
+/* Full-Emblem Festival Logos (Christmas, Diwali, Ramzan/Eid, Pongal, New Year, Onam, Independence Day) */
+.intro-mascot-ring.is-full-emblem {
+  width: 178px;
+  height: 178px;
+  padding: 0;
+  background: transparent;
+  border: none;
+}
+
+.mascot-badge.is-full-emblem {
+  width: 96px;
+  height: 96px;
+  padding: 0;
+  background: transparent;
+  border: none;
+}
+
+.mascot-badge.is-full-emblem::before,
+.mascot-badge.is-full-emblem::after {
+  inset: -4px;
+}
+
+.custom-function-logo[data-emblem="ramzan"] {
+  border-radius: 50%;
+  clip-path: circle(47.2% at 50% 49.5%);
+  -webkit-clip-path: circle(47.2% at 50% 49.5%);
+}
+
+.custom-function-logo[data-emblem="onam"] {
+  border-radius: 50%;
+  clip-path: ellipse(48.8% 47.2% at 49.8% 48.6%);
+  -webkit-clip-path: ellipse(48.8% 47.2% at 49.8% 48.6%);
+}
+
+.custom-function-logo[data-emblem="independence"] {
+  border-radius: 50%;
+  clip-path: ellipse(41.0% 40.6% at 49.7% 47.7%);
+  -webkit-clip-path: ellipse(41.0% 40.6% at 49.7% 47.7%);
+  transform: scale(1.16);
+}
+
+.custom-function-logo[data-emblem="diwali"] {
+  border-radius: 50%;
+  clip-path: circle(48.6% at 50% 50%);
+  -webkit-clip-path: circle(48.6% at 50% 50%);
+}
+
+.custom-function-logo[data-emblem="newyear"] {
+  border-radius: 50%;
+  clip-path: ellipse(49.1% 47.9% at 49.8% 49.2%);
+  -webkit-clip-path: ellipse(49.1% 47.9% at 49.8% 49.2%);
+}
+
+.custom-function-logo[data-emblem="anniversary"] {
+  border-radius: 0;
+  filter: drop-shadow(0 10px 26px rgba(212, 175, 55, 0.36));
+}
+
+body[data-festival="anniversary"] .intro-mascot-ring.is-full-emblem {
+  width: 212px;
+  height: 192px;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+body[data-festival="anniversary"] .intro-mascot-ring.is-full-emblem .intro-sheen-clip {
+  border-radius: 0;
+}
+
+body[data-festival="anniversary"] .mascot-badge.is-full-emblem {
+  width: 124px;
+  height: 112px;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+body[data-festival="anniversary"] .mascot-badge.is-full-emblem::before,
+body[data-festival="anniversary"] .mascot-badge.is-full-emblem::after {
+  display: none;
+}
+
+.custom-function-logo[data-emblem="christmas"],
+.custom-function-logo[data-emblem="pongal"] {
+  border-radius: 0;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 67%, rgba(0, 0, 0, 0.9) 71%, transparent 76%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 67%, rgba(0, 0, 0, 0.9) 71%, transparent 76%);
+}
+
+.intro-function-banner {
+  margin-top: 14px;
+  margin-bottom: 0;
+  padding: 7px 18px;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.intro-curtain.is-unveiled .intro-function-banner {
+  animation: subReveal 0.62s 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .intro-curtain.is-unveiled .intro-mascot-ring {
@@ -598,124 +791,1239 @@ a {
   color: var(--ink-muted);
 }
 
-/* 3D Perspective Auto-Scrolling & Auto-Changing Outfit Stage */
-.home-catwalk-wrap {
+/* ==========================================================================
+   INTERACTIVE SPLIT SHOWCASE: LEFT = MALE LOOK FITTING ROOM | RIGHT = SHIRT
+   ========================================================================== */
+.fitting-showcase {
   width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+/* Clean 2-Column Layout: Larger Left Fitting Room Doll | Larger Center 3D Rotating SHIRTS / PANTS */
+.fitting-grid {
+  display: grid;
+  grid-template-columns: 330px minmax(0, 1fr);
+  gap: 26px;
+  align-items: center;
+}
+
+/* LEFT SIDE: SMALL COMPACT FITTING ROOM DOLL CARD (matches Pinterest video) */
+.fitting-room-card {
+  position: relative;
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(24, 21, 18, 0.96) 0%, rgba(14, 12, 10, 0.98) 100%);
+  border: 1px solid rgba(242, 212, 136, 0.28);
+  box-shadow:
+    0 20px 44px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 245, 214, 0.08);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fitting-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fitting-head-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.fitting-kicker {
+  font-family: var(--font-serif);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--gold-bright);
+}
+
+.fitting-sub {
+  font-size: 0.62rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fitting-status-pill {
+  flex-shrink: 0;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(224, 112, 43, 0.16);
+  border: 1px solid rgba(224, 112, 43, 0.55);
+  color: #ffb884;
+  font-size: 0.54rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.fitting-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 15px;
+  overflow: hidden;
+  background: #e6e6e8;
+  border: 1px solid rgba(255, 245, 214, 0.16);
+}
+
+.fitting-model-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center center;
+  display: block;
+  transition: opacity 0.32s ease, filter 0.32s ease;
+}
+
+/* Fitted Shirt Layer — wraps snugly around mannequin neck, shoulders & wrists (zero white tee peeking) */
+.fitting-shirt-wrap {
+  position: absolute;
+  top: 15.0%;
+  left: 50%;
+  width: 45.8%;
+  height: 34.8%;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-50%) scale(0.95);
+  filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.22));
+  transition: opacity 0.36s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fitting-stage.has-shirt .fitting-shirt-wrap {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+.fitting-stage.is-dressing .fitting-shirt-wrap {
+  opacity: 0.2;
+  transform: translateX(-50%) scale(0.96);
+}
+
+.fitting-shirt-overlay {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+  clip-path: polygon(
+    39.5% 12%, 44% 8%, 56% 8%, 60.5% 12%,
+    79% 19.5%, 86% 26%, 90% 44%, 92% 89.5%,
+    80.5% 89.5%, 76.5% 45%, 74.5% 43.5%, 74% 89.5%,
+    50% 93%, 26% 89.5%, 25.5% 43.5%, 23.5% 45%,
+    19.5% 89.5%, 8% 89.5%, 10% 44%, 14% 26%, 21% 19.5%
+  );
+  -webkit-clip-path: polygon(
+    39.5% 12%, 44% 8%, 56% 8%, 60.5% 12%,
+    79% 19.5%, 86% 26%, 90% 44%, 92% 89.5%,
+    80.5% 89.5%, 76.5% 45%, 74.5% 43.5%, 74% 89.5%,
+    50% 93%, 26% 89.5%, 25.5% 43.5%, 23.5% 45%,
+    19.5% 89.5%, 8% 89.5%, 10% 44%, 14% 26%, 21% 19.5%
+  );
+  transition: filter 0.35s ease;
+}
+
+/* Fitted Pant Layer — wraps cleanly over mannequin legs below shirt waist */
+.fitting-pant-wrap {
+  position: absolute;
+  top: 38.2%;
+  left: 50%;
+  width: 54.5%;
+  height: 53.0%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-50%) scale(0.96);
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+  transition: opacity 0.36s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fitting-stage.has-pant .fitting-pant-wrap {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+.fitting-stage.is-dressing .fitting-pant-wrap {
+  opacity: 0.25;
+}
+
+.fitting-pant-overlay {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+  clip-path: polygon(
+    28.5% 7%, 71.5% 7%, 73.5% 24%, 71% 93%,
+    56.2% 93.2%, 50% 31.5%, 43.8% 93.2%, 29% 93%, 26.5% 24%
+  );
+  -webkit-clip-path: polygon(
+    28.5% 7%, 71.5% 7%, 73.5% 24%, 71% 93%,
+    56.2% 93.2%, 50% 31.5%, 43.8% 93.2%, 29% 93%, 26.5% 24%
+  );
+  transition: filter 0.35s ease;
+}
+
+.fitting-stage.is-dressing .fitting-model-img {
+  opacity: 0.42;
+  transform: scale(0.96);
+  filter: blur(2.5px);
+}
+
+.fitting-stage.is-fitted {
+  box-shadow: 0 0 0 1.5px rgba(224, 112, 43, 0.72), 0 0 28px rgba(224, 112, 43, 0.25);
+  transition: box-shadow 0.4s ease;
+}
+
+/* Flying Shirt Ghost: animates from Right Shirt Card -> Left Male Fitting Room */
+.flying-garment-ghost {
+  position: fixed;
+  z-index: 320;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2px solid #e0702b;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65), 0 0 24px rgba(224, 112, 43, 0.45);
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.48s ease;
+}
+
+.flying-garment-ghost img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.fitting-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: rgba(13, 11, 9, 0.52);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+
+.fitting-stage.is-dressing .fitting-loader {
+  opacity: 1;
+}
+
+.fitting-spinner {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(242, 212, 136, 0.22);
+  border-top-color: #e0702b;
+  border-right-color: var(--gold-bright);
+  animation: fittingSpin 0.7s linear infinite;
+}
+
+@keyframes fittingSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.fitting-loader-text {
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #fff3d2;
+}
+
+.fitting-wear-pills {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.fitting-wear-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(13, 11, 9, 0.76);
+  border: 1px solid rgba(242, 212, 136, 0.45);
+  color: #f8e7b8;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.fitting-color-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #5c6b48;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+}
+
+/* Paired Combo Strip inside Small Left Fitting Room Doll Card */
+.fitting-combo-strip {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  padding: 6px;
+  border-radius: 12px;
+  background: rgba(255, 248, 232, 0.04);
+  border: 1px solid rgba(242, 212, 136, 0.16);
+}
+
+.fitting-combo-slot {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 6px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.fitting-combo-slot.is-active {
+  border-color: rgba(224, 112, 43, 0.55);
+}
+
+.fitting-combo-thumb {
+  width: 28px;
+  height: 34px;
+  border-radius: 6px;
+  object-fit: cover;
+  object-position: center;
+  flex-shrink: 0;
+  border: 1px solid rgba(242, 212, 136, 0.35);
+}
+
+.fitting-pant-swatch {
+  width: 28px;
+  height: 34px;
+  border-radius: 6px;
+  flex-shrink: 0;
+  background: linear-gradient(155deg, #e7dcc7 0%, #bfb096 100%);
+  border: 1px solid rgba(242, 212, 136, 0.45);
+  box-shadow: inset 0 -6px 10px rgba(0, 0, 0, 0.25);
+}
+
+.fitting-combo-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.fitting-combo-tag {
+  font-size: 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--gold-primary);
+}
+
+.fitting-combo-name {
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: var(--ink-ivory);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fitting-combo-plus {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+  flex-shrink: 0;
+}
+
+/* CENTER: 3D ROTATING SINGLE-SHIRT CAROUSEL (NO SCROLLBAR — CLICK ANY SHIRT TO WEAR) */
+.shirt-carousel-col {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 14px;
+  min-width: 0;
+  width: 100%;
 }
 
-.home-catwalk-stage {
+.shirt-orbit-stage {
   position: relative;
   width: 100%;
-  height: 300px;
+  height: 420px;
   display: flex;
   align-items: center;
   justify-content: center;
+  perspective: 1200px;
   overflow: visible;
-  perspective: 1100px;
 }
 
-.home-slide {
+.orbit-shirt-card {
   position: absolute;
   height: 100%;
   aspect-ratio: 3 / 4;
-  border-radius: 16px;
+  border-radius: 20px;
   overflow: hidden;
-  background: #1a1510;
-  border: 1px solid rgba(242, 212, 136, 0.32);
-  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.58);
+  background: #161618;
+  border: 1.5px solid rgba(242, 212, 136, 0.32);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.62);
+  cursor: pointer;
+  padding: 0;
+  transform-style: preserve-3d;
   transition:
-    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.75s ease,
-    filter 0.75s ease,
-    border-color 0.6s ease;
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.6s ease,
+    filter 0.6s ease,
+    border-color 0.4s ease,
+    box-shadow 0.4s ease;
   will-change: transform, opacity;
+}
+
+.orbit-shirt-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center center;
+  display: block;
+  user-select: none;
   pointer-events: none;
 }
 
-.home-slide img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center top;
-  display: block;
-  user-select: none;
+.orbit-shirt-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 3;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(13, 11, 9, 0.84);
+  border: 1.5px solid rgba(242, 212, 136, 0.72);
+  color: #fff2cc;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
 }
 
-/* Smooth 3D Auto-Scroll Slots */
-.home-slide[data-slot="0"] {
+.orbit-shirt-card[data-slot="0"] .orbit-shirt-badge {
+  opacity: 1;
+}
+
+.orbit-shirt-card[data-slot="0"] {
   z-index: 5;
   opacity: 1;
   filter: none;
-  border-color: rgba(242, 212, 136, 0.68);
+  border-color: rgba(242, 212, 136, 0.78);
   box-shadow:
-    0 24px 55px rgba(0, 0, 0, 0.68),
-    0 0 36px rgba(212, 175, 55, 0.16);
-  transform: translate3d(0%, 0%, 0) scale(1);
+    0 24px 54px rgba(0, 0, 0, 0.72),
+    0 0 34px rgba(212, 175, 55, 0.18);
+  transform: translate3d(0%, 0%, 0) rotateY(0deg) scale(1);
 }
 
-.home-slide[data-slot="1"] {
-  z-index: 4;
-  opacity: 0.74;
-  filter: brightness(0.84) saturate(0.9);
-  transform: translate3d(58%, 2%, -110px) scale(0.82);
+.orbit-shirt-card[data-slot="0"]:hover {
+  border-color: #e0702b;
+  transform: translate3d(0%, -4px, 16px) rotateY(0deg) scale(1.03);
 }
 
-.home-slide[data-slot="2"] {
-  z-index: 3;
-  opacity: 0.36;
-  filter: brightness(0.68) blur(1px);
-  transform: translate3d(102%, 4%, -220px) scale(0.64);
+.orbit-shirt-card[data-slot="1"] {
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(28%, 0%, -140px) rotateY(-65deg) scale(0.84);
 }
 
-.home-slide[data-slot="prev"] {
-  z-index: 4;
-  opacity: 0.74;
-  filter: brightness(0.84) saturate(0.9);
-  transform: translate3d(-58%, 2%, -110px) scale(0.82);
+.orbit-shirt-card[data-slot="prev"] {
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(-28%, 0%, -140px) rotateY(65deg) scale(0.84);
 }
 
-.home-slide[data-slot="prev2"] {
-  z-index: 3;
-  opacity: 0.36;
-  filter: brightness(0.68) blur(1px);
-  transform: translate3d(-102%, 4%, -220px) scale(0.64);
-}
-
-.home-slide[data-slot="hidden"] {
+.orbit-shirt-card[data-slot="2"],
+.orbit-shirt-card[data-slot="prev2"] {
   z-index: 1;
   opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0%, 0%, -220px) rotateY(90deg) scale(0.7);
+}
+
+.orbit-shirt-card[data-slot="hidden"] {
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
   transform: translate3d(0%, 6%, -320px) scale(0.5);
 }
 
-.home-look-pill {
+.shirt-orbit-controls {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  border-radius: 999px;
-  background: rgba(255, 248, 232, 0.06);
-  border: 1px solid var(--border-gold);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  font-size: 0.7rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  color: var(--ink-ivory);
+  gap: 10px;
   max-width: 100%;
-  text-align: center;
 }
 
-.look-dot {
-  width: 7px;
-  height: 7px;
+.orbit-nav-btn {
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
-  background: var(--gold-bright);
-  box-shadow: 0 0 10px var(--gold-primary);
+  border: 1px solid rgba(242, 212, 136, 0.42);
+  background: rgba(255, 248, 232, 0.06);
+  color: #fff3d2;
+  font-size: 1.15rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
   flex-shrink: 0;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.orbit-nav-btn:hover {
+  background: rgba(224, 112, 43, 0.24);
+  border-color: #e0702b;
+  transform: scale(1.06);
+}
+
+.orbit-caption-pill {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(255, 248, 232, 0.06);
+  border: 1px solid rgba(242, 212, 136, 0.34);
+  color: var(--ink-ivory);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 320px;
+}
+
+/* SHIRTS | PANTS Mode Switcher Tabs */
+.orbit-mode-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 248, 232, 0.05);
+  border: 1px solid rgba(242, 212, 136, 0.28);
+}
+
+.orbit-tab-btn {
+  padding: 6px 18px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  cursor: pointer;
+  transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+}
+
+.orbit-tab-btn.is-active {
+  background: linear-gradient(135deg, #e0702b 0%, #c65314 100%);
+  border-color: rgba(255, 204, 166, 0.65);
+  color: #fff9f2;
+  box-shadow: 0 6px 16px rgba(224, 112, 43, 0.32);
+}
+
+/* Minimal Color Swatch Dots ONLY (no labels or extra boxes) */
+.minimal-color-dots {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 4px 10px;
+}
+
+/* Compact Contact Shop Owner Bar inside Fitting Room Card */
+.fitting-contact-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fitting-owner-wa {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #e7c66d 0%, #c69a2c 100%);
+  border: 1px solid rgba(255, 244, 212, 0.72);
+  color: #140f0a;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow: 0 8px 20px rgba(212, 175, 55, 0.24);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.fitting-owner-wa:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 26px rgba(212, 175, 55, 0.36);
+}
+
+.fitting-owner-call {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 248, 232, 0.08);
+  border: 1px solid rgba(242, 212, 136, 0.45);
+  color: var(--gold-bright);
+  font-size: 0.85rem;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.fitting-owner-call:hover {
+  background: rgba(212, 175, 55, 0.22);
+  border-color: var(--gold-bright);
+  transform: translateY(-1px);
+}
+
+.minimal-color-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.minimal-color-dot:hover {
+  transform: scale(1.12);
+}
+
+.minimal-color-dot.is-active {
+  border-color: #fff6dc;
+  box-shadow: 0 0 0 2px #e0702b;
+  transform: scale(1.14);
+}
+
+/* Mobile-only full-width pill below color dots (appears only after fitting a dress, never shrinks images) */
+.mobile-send-look-btn {
+  display: none;
+}
+
+.mobile-send-look-btn[hidden] {
+  display: none !important;
+}
+
+/* CENTER COLUMN LEGACY WRAPPER */
+.shirt-center-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.shirt-spotlight-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #161618;
+  border: 1.5px solid rgba(242, 212, 136, 0.36);
+  box-shadow:
+    0 22px 48px rgba(0, 0, 0, 0.58),
+    0 0 30px rgba(212, 175, 55, 0.1);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.shirt-spotlight-card:hover {
+  border-color: rgba(242, 212, 136, 0.78);
+}
+
+.shirt-spotlight-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(13, 11, 9, 0.12) 0%, rgba(13, 11, 9, 0) 32%, rgba(13, 11, 9, 0.52) 100%);
+  pointer-events: none;
+}
+
+.main-shirt-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center center;
+  display: block;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+}
+
+.shirt-spotlight-card:hover .main-shirt-img {
+  transform: scale(1.03);
+}
+
+.shirt-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 4;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(13, 11, 9, 0.76);
+  border: 1px solid rgba(242, 212, 136, 0.65);
+  color: #f6e0a8;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.hanger-try-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 200, 155, 0.72);
+  background: linear-gradient(135deg, #e0702b 0%, #c65314 100%);
+  color: #fff9f2;
+  font-family: inherit;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(224, 112, 43, 0.42);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hanger-try-btn:hover {
+  transform: translateY(-1px) scale(1.03);
+  box-shadow: 0 10px 24px rgba(224, 112, 43, 0.58);
+}
+
+.hanger-try-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.shirt-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(242, 212, 136, 0.42);
+  background: rgba(13, 11, 9, 0.68);
+  color: #fff3d2;
+  font-size: 1.15rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.shirt-nav-btn:hover {
+  background: rgba(212, 175, 55, 0.28);
+  border-color: var(--gold-bright);
+}
+
+.shirt-nav-btn.is-prev {
+  left: 10px;
+}
+
+.shirt-nav-btn.is-next {
+  right: 10px;
+}
+
+.shirt-tap-hint {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+  z-index: 4;
+  text-align: center;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #f8e7b8;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+}
+
+/* Shirt Thumbnails Strip */
+.shirt-thumbs-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 4px;
+  scrollbar-width: none;
+}
+
+.shirt-thumbs-row::-webkit-scrollbar {
+  display: none;
+}
+
+.shirt-thumb-btn {
+  position: relative;
+  flex: 0 0 54px;
+  height: 66px;
+  padding: 0;
+  border-radius: 11px;
+  overflow: hidden;
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  background: #171411;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.shirt-thumb-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.shirt-thumb-btn.is-active {
+  border-color: #e0702b;
+  box-shadow: 0 0 0 2px rgba(224, 112, 43, 0.35);
+  transform: translateY(-2px);
+}
+
+.shirt-thumb-new {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: #e0702b;
+  color: #fff;
+  font-size: 0.44rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+/* Right Details Panel (Title, Colors, Sizes, Matching Pants, WhatsApp CTA) */
+.shirt-details-panel {
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(24, 21, 18, 0.92) 0%, rgba(15, 13, 11, 0.96) 100%);
+  border: 1px solid rgba(242, 212, 136, 0.22);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.shirt-title-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.shirt-look-kicker {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--gold-primary);
+}
+
+.shirt-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink-ivory);
+  line-height: 1.25;
+}
+
+.shirt-options-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.option-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.option-label {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+}
+
+.option-label strong {
+  color: var(--ink-ivory);
+}
+
+.color-swatches {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.color-swatch-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.color-swatch-btn.is-active {
+  border-color: #fff6dc;
+  box-shadow: 0 0 0 2px rgba(224, 112, 43, 0.85);
+  transform: scale(1.1);
+}
+
+.size-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.size-pill {
+  min-width: 30px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink-ivory);
+  font-family: inherit;
+  font-size: 0.62rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.size-pill.is-active {
+  background: #c8a27a;
+  border-color: #f3d7b6;
+  color: #120e0a;
+}
+
+/* Matching Pants Grid */
+.matching-pants-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.matching-pants-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pant-card-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 248, 232, 0.03);
+  color: var(--ink-ivory);
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+}
+
+.pant-card-btn:hover {
+  border-color: rgba(242, 212, 136, 0.45);
+  background: rgba(255, 248, 232, 0.07);
+}
+
+.pant-card-btn.is-active {
+  border-color: #e0702b;
+  background: rgba(224, 112, 43, 0.14);
+  box-shadow: 0 6px 18px rgba(224, 112, 43, 0.16);
+}
+
+.pant-swatch-chip {
+  width: 24px;
+  height: 30px;
+  border-radius: 7px;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: inset 0 -6px 10px rgba(0, 0, 0, 0.28);
+}
+
+.pant-card-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pant-card-name {
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--ink-ivory);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pant-card-tag {
+  font-size: 0.54rem;
+  color: var(--ink-muted);
+}
+
+/* Primary Sand-Gold Combo WhatsApp CTA */
+.combo-wa-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #d8b589 0%, #b88c58 100%);
+  border: 1px solid rgba(255, 236, 204, 0.72);
+  color: #140f0a;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-decoration: none;
+  box-shadow: 0 12px 28px rgba(200, 162, 122, 0.25);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.combo-wa-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 16px 32px rgba(200, 162, 122, 0.36);
+}
+
+/* Tablet Layout: Larger Left Doll + Larger Center 3D Rotating Shirts / Pants */
+@media (max-width: 899px) {
+  .fitting-grid {
+    grid-template-columns: 265px minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .shirt-orbit-stage {
+    height: 355px;
+  }
+}
+
+/* Mobile Layout ONLY (<= 639px): Same-Row Side-by-Side (Larger Left Doll + Larger Right Rotating Shirts), Tabs Top, Controls & Colors Full-Width Below */
+@media (max-width: 639px) {
+  .hero-runway {
+    padding: 16px 6px 20px;
+  }
+
+  .fitting-grid {
+    grid-template-columns: 48.5% minmax(0, 1fr);
+    gap: 8px;
+    align-items: center;
+  }
+
+  .shirt-carousel-col {
+    display: contents;
+  }
+
+  /* Row 1: SHIRTS | PANTS centered across full width */
+  .orbit-mode-tabs {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: center;
+    margin-bottom: 4px;
+  }
+
+  /* Row 2 Left Side: Larger, Clearer Fitting Room Doll (Contact button hidden on mobile) */
+  .fitting-room-card {
+    grid-column: 1;
+    grid-row: 2;
+    width: 100%;
+    max-width: none;
+    padding: 8px;
+    border-radius: 16px;
+    gap: 7px;
+    overflow: hidden;
+  }
+
+  .fitting-card-head {
+    gap: 4px;
+  }
+
+  .fitting-kicker {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #fff4d2;
+    white-space: nowrap;
+  }
+
+  .fitting-status-pill {
+    font-size: 0.48rem;
+    padding: 3px 7px;
+  }
+
+  .fitting-shirt-wrap {
+    top: 14.8%;
+    width: 47.2%;
+    height: 35.8%;
+  }
+
+  /* Hide Contact Shop Owner button in mobile view */
+  .fitting-contact-bar {
+    display: none;
+  }
+
+  /* Row 2 Right Side: Larger Tap-to-Wear Single Shirt / Pant Card */
+  .shirt-orbit-stage {
+    grid-column: 2;
+    grid-row: 2;
+    width: 100%;
+    height: 292px;
+    overflow: hidden;
+    padding: 6px 0;
+    border-radius: 16px;
+  }
+
+  .orbit-shirt-card {
+    height: 96%;
+    max-width: 100%;
+    border-radius: 16px;
+  }
+
+  .orbit-shirt-badge {
+    top: 9px;
+    left: 9px;
+    padding: 5px 11px;
+    font-size: 0.6rem;
+  }
+
+  .orbit-shirt-card[data-slot="1"],
+  .orbit-shirt-card[data-slot="prev"],
+  .orbit-shirt-card[data-slot="2"],
+  .orbit-shirt-card[data-slot="prev2"] {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Row 3 Full-Width: Arrows + Full Readable Caption */
+  .shirt-orbit-controls {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    width: 100%;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 2px;
+  }
+
+  .orbit-caption-pill {
+    font-size: 0.64rem;
+    padding: 6px 12px;
+    max-width: calc(100% - 88px);
+  }
+
+  .orbit-nav-btn {
+    width: 32px;
+    height: 32px;
+    font-size: 1.05rem;
+  }
+
+  /* Row 4 Full-Width: Centered Color Dots */
+  .minimal-color-dots {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    justify-self: center;
+    gap: 12px;
+  }
+
+  /* Row 5 Full-Width (only shown after user taps a dress to fit!): Send exact fitted dress to WhatsApp */
+  .mobile-send-look-btn {
+    grid-column: 1 / -1;
+    grid-row: 5;
+    justify-self: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 18px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #e7c66d 0%, #c69a2c 100%);
+    border: 1px solid rgba(255, 244, 212, 0.78);
+    color: #140f0a;
+    font-size: 0.64rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    box-shadow: 0 8px 22px rgba(212, 175, 55, 0.28);
+  }
+
+  .minimal-color-dot {
+    width: 26px;
+    height: 26px;
+  }
 }
 
 /* ==========================================================================
@@ -862,6 +2170,11 @@ a {
 
 .icon-phone { color: #f2d488; }
 .icon-whatsapp { color: #25d366; }
+.icon-wa-channel {
+  background: #128c7e;
+  border-color: rgba(37, 211, 102, 0.35);
+  color: #ffffff;
+}
 .icon-catalogue { color: #4ade80; }
 .icon-instagram { color: #f472b6; }
 .icon-facebook { color: #60a5fa; }
@@ -1301,25 +2614,43 @@ a {
 .festival-banner {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  padding: 4px 12px;
+  padding: 5px 14px;
   margin-bottom: 6px;
+  max-width: min(92vw, 480px);
+  text-align: center;
   border-radius: 999px;
-  font-size: 0.62rem;
+  font-size: 0.64rem;
   font-weight: 700;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  border: 1px solid rgba(242, 212, 136, 0.55);
-  background: rgba(212, 175, 55, 0.14);
+  border: 1px solid rgba(242, 212, 136, 0.58);
+  background: rgba(212, 175, 55, 0.15);
   color: #fff3cc;
+}
+
+.mascot-badge .custom-function-logo {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+}
+
+.mascot-badge.has-custom-logo .hero-mascot-svg {
+  display: none;
 }
 
 .festival-banner[hidden] {
   display: none;
 }
 
-/* Christmas Theme Accent */
-body[data-festival="christmas"] .mascot-badge {
+/* Christmas Theme Accent (applies to BOTH Opening Logo & Main Header Logo) */
+body[data-festival="christmas"] .mascot-badge,
+body[data-festival="christmas"] .intro-mascot-ring {
   border-color: #fca5a5;
   box-shadow: 0 0 0 6px rgba(220, 38, 38, 0.22), 0 12px 34px rgba(220, 38, 38, 0.35);
 }
@@ -1330,7 +2661,8 @@ body[data-festival="christmas"] .festival-banner {
 }
 
 /* Diwali Theme Accent */
-body[data-festival="diwali"] .mascot-badge {
+body[data-festival="diwali"] .mascot-badge,
+body[data-festival="diwali"] .intro-mascot-ring {
   border-color: #fde047;
   box-shadow: 0 0 0 7px rgba(245, 158, 11, 0.26), 0 12px 38px rgba(251, 191, 36, 0.5);
 }
@@ -1341,7 +2673,8 @@ body[data-festival="diwali"] .festival-banner {
 }
 
 /* Pongal Theme Accent */
-body[data-festival="pongal"] .mascot-badge {
+body[data-festival="pongal"] .mascot-badge,
+body[data-festival="pongal"] .intro-mascot-ring {
   border-color: #fdba74;
   box-shadow: 0 0 0 6px rgba(234, 88, 12, 0.22), 0 12px 34px rgba(249, 115, 22, 0.38);
 }
@@ -1352,7 +2685,8 @@ body[data-festival="pongal"] .festival-banner {
 }
 
 /* Ramzan / Eid Theme Accent */
-body[data-festival="ramzan"] .mascot-badge {
+body[data-festival="ramzan"] .mascot-badge,
+body[data-festival="ramzan"] .intro-mascot-ring {
   border-color: #6ee7b7;
   box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.22), 0 12px 34px rgba(16, 185, 129, 0.38);
 }
@@ -1363,9 +2697,41 @@ body[data-festival="ramzan"] .festival-banner {
 }
 
 /* New Year Theme Accent */
-body[data-festival="newyear"] .mascot-badge {
+body[data-festival="newyear"] .mascot-badge,
+body[data-festival="newyear"] .intro-mascot-ring {
   border-color: #fef08a;
   box-shadow: 0 0 0 7px rgba(250, 204, 21, 0.25), 0 12px 38px rgba(250, 204, 21, 0.45);
+}
+
+/* Onam Theme Accent */
+body[data-festival="onam"] .mascot-badge,
+body[data-festival="onam"] .intro-mascot-ring {
+  border-color: #fde68a;
+  box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.22), 0 12px 34px rgba(251, 191, 36, 0.42);
+}
+body[data-festival="onam"] .festival-banner {
+  border-color: rgba(253, 224, 71, 0.72);
+  background: rgba(180, 83, 9, 0.26);
+  color: #fef9c3;
+}
+
+/* Independence / Republic Day Tricolor Theme Accent */
+body[data-festival="independence"] .mascot-badge,
+body[data-festival="independence"] .intro-mascot-ring {
+  border-color: #fed7aa;
+  box-shadow: 0 0 0 6px rgba(249, 115, 22, 0.24), 0 12px 34px rgba(22, 163, 74, 0.34);
+}
+body[data-festival="independence"] .festival-banner {
+  border-color: rgba(251, 146, 60, 0.72);
+  background: linear-gradient(90deg, rgba(234, 88, 12, 0.3), rgba(255, 255, 255, 0.12), rgba(22, 163, 74, 0.3));
+  color: #fff7ed;
+}
+
+/* Store Anniversary / Grand Sale Theme Accent */
+body[data-festival="anniversary"] .mascot-badge,
+body[data-festival="anniversary"] .intro-mascot-ring {
+  border-color: #fff1b8;
+  box-shadow: 0 0 0 7px rgba(242, 212, 136, 0.28), 0 14px 40px rgba(212, 175, 55, 0.52);
 }
 
 .water-ripple-canvas {

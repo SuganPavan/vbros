@@ -45,7 +45,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
 
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20261210d" />
 </head>
 <body>
   <!-- Official V BRO'S Mascot Symbol (4 anatomical layers for signature reveal) -->
@@ -77,10 +77,13 @@
   <div class="intro-curtain" id="introCurtain" aria-hidden="true">
     <!-- 60fps 2D Graphic Canvas: Shirt Drop -> 4-Piece Pattern Burst -> Silk Thread Whip -> Speed Arcs -->
     <canvas class="intro-stage-canvas" id="introStageCanvas"></canvas>
+    <!-- Festival background effects (Diwali crackers, Christmas gifts, Pongal sugarcane, Eid lanterns...) -->
+    <canvas class="festival-fx-canvas" id="festivalFxCanvas" aria-hidden="true"></canvas>
 
     <div class="intro-logo-wrap">
       <div class="intro-mascot-ring" id="introMascotRing">
-        <span class="intro-sheen" aria-hidden="true"></span>
+        <span class="intro-festival-hat-slot" id="introFestivalHatSlot" aria-hidden="true"></span>
+        <span class="intro-sheen-clip" aria-hidden="true"><span class="intro-sheen"></span></span>
         <svg class="intro-mascot-svg" viewBox="132 110 1283 1969" preserveAspectRatio="xMidYMid meet">
           <use href="#mascot-outline" class="m-outline"></use>
           <use href="#mascot-hair" class="m-hair-swagger"></use>
@@ -101,6 +104,7 @@
       </div>
       <div class="intro-stitch-rule" aria-hidden="true"></div>
       <div class="intro-company-sub">MEN’S WEAR</div>
+      <div class="festival-banner intro-function-banner" id="introFunctionBanner" hidden></div>
     </div>
   </div>
 
@@ -131,42 +135,98 @@
           <p class="brand-tagline">WEAR YOUR CONFIDENCE.</p>
         </header>
 
-        <!-- Auto-Scrolling & Auto-Changing Real Outfit Runway Stage -->
-        <div class="home-catwalk-wrap" aria-live="off">
-          <div class="home-catwalk-stage" id="homeCatwalkStage">
-            <!-- Populated dynamically with real outfit photos in 3D auto-scroll depth -->
-          </div>
-          <div class="home-look-pill" id="homeLookPill">
-            <span class="look-dot" aria-hidden="true"></span>
-            <span id="homeLookCaption">LOOK 01 · Olive Vertical Pinstripe &amp; Cream Trousers</span>
+        <!-- Clean Luxury Split: Larger Left Fitting Room Doll | Center 3D Rotating SHIRTS / PANTS Carousel + Minimal Color Dots -->
+        <div class="fitting-showcase" id="fittingShowcase" aria-label="Interactive Fitting Room and Rotating Shirt & Pant Showcase">
+          <div class="fitting-grid">
+            <!-- 1. LEFT CORNER (SLIGHTLY LARGER DOLL): FITTING ROOM -->
+            <div class="fitting-room-card" id="fittingRoomCard">
+              <div class="fitting-card-head">
+                <span class="fitting-kicker">Fitting room</span>
+                <span class="fitting-status-pill" id="fittingStatusPill">PLAIN</span>
+              </div>
+
+              <div class="fitting-stage is-plain" id="fittingRoomStage">
+                <!-- Plain Base Mannequin (Fixed pose & studio backdrop) -->
+                <img
+                  id="fittingModelImg"
+                  class="fitting-model-img"
+                  src="assets/fitting/mannequin-base.jpg"
+                  alt="Plain Male Mannequin Fitting Room — V BRO'S Men's Wear"
+                  decoding="async"
+                  fetchpriority="high"
+                />
+
+                <!-- Dynamic Fitted Pant Layer (fits cleanly over mannequin legs, below shirt waist) -->
+                <div class="fitting-pant-wrap" id="fittingPantWrap" aria-hidden="true">
+                  <img
+                    id="fittingPantOverlay"
+                    class="fitting-pant-overlay"
+                    src="assets/fitting/pant-01.jpg"
+                    alt=""
+                    decoding="async"
+                  />
+                </div>
+
+                <!-- Dynamic Fitted Shirt Layer (sits cleanly at neck base — NEVER covers face) -->
+                <div class="fitting-shirt-wrap" id="fittingShirtWrap" aria-hidden="true">
+                  <img
+                    id="fittingShirtOverlay"
+                    class="fitting-shirt-overlay"
+                    src="assets/fitting/shirt-01.jpg"
+                    alt=""
+                    decoding="async"
+                  />
+                </div>
+
+                <div class="fitting-loader" id="fittingLoader" aria-hidden="true">
+                  <span class="fitting-spinner"></span>
+                  <span class="fitting-loader-text">Fitting…</span>
+                </div>
+              </div>
+
+              <!-- Quick Contact Shop Owner Actions -->
+              <div class="fitting-contact-bar">
+                <a href="#" class="fitting-owner-wa" id="fittingContactBtn" target="_blank" rel="noopener noreferrer">
+                  <span>Contact Shop Owner</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+                <a href="tel:+918900941410" class="fitting-owner-call" id="fittingCallBtn" aria-label="Call V BRO'S Store" title="Call Store">
+                  ☎
+                </a>
+              </div>
+            </div>
+
+            <!-- 2. CENTER: SHIRTS / PANTS 3D ROTATING CAROUSEL + MINIMAL COLOR DOTS -->
+            <div class="shirt-carousel-col">
+              <!-- Clean Category Mode Switcher: SHIRTS | PANTS -->
+              <div class="orbit-mode-tabs" role="tablist" aria-label="Choose Shirts or Pants">
+                <button type="button" class="orbit-tab-btn is-active" id="tabShirtsBtn" data-mode="shirts" role="tab" aria-selected="true">SHIRTS</button>
+                <button type="button" class="orbit-tab-btn" id="tabPantsBtn" data-mode="pants" role="tab" aria-selected="false">PANTS</button>
+              </div>
+
+              <div class="shirt-orbit-stage" id="shirtOrbitStage" aria-label="Rotating Garments — Tap any item to wear on mannequin">
+                <!-- Populated dynamically with 3D rotating single shirts or pants -->
+              </div>
+
+              <div class="shirt-orbit-controls">
+                <button type="button" class="orbit-nav-btn" id="shirtPrevBtn" aria-label="Rotate left">‹</button>
+                <span class="orbit-caption-pill" id="activeShirtTitle">Olive Vertical Pinstripe Shirt · Tap to Wear</span>
+                <button type="button" class="orbit-nav-btn" id="shirtNextBtn" aria-label="Rotate right">›</button>
+              </div>
+
+              <!-- Minimal Color Swatch Dots ONLY (no extra text/clutter) -->
+              <div class="minimal-color-dots" id="minimalColorDots" aria-label="Change color">
+                <!-- Populated dynamically per active shirt or pant -->
+              </div>
+
+              <!-- Mobile 1-Tap Send Fitted Dress to Shop Owner (appears full-width below dots once fitted, never shrinks images!) -->
+              <a href="#" class="mobile-send-look-btn" id="mobileSendLookBtn" target="_blank" rel="noopener noreferrer" hidden>
+                <span>Send Fitted Dress on WhatsApp</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- ==================== MEN'S WEAR CATEGORIES (ONE ROW RIGHT AFTER HOME) ==================== -->
-    <section class="section-block collections-row-section" id="collections" aria-label="Men's Wear Collections">
-      <div class="collections-grid">
-        <button type="button" class="collection-card" data-collection="shirts">
-          <div class="collection-card-body">
-            <h3 class="collection-name">SHIRTS</h3>
-            <span class="collection-cta">Explore →</span>
-          </div>
-        </button>
-
-        <button type="button" class="collection-card" data-collection="tees">
-          <div class="collection-card-body">
-            <h3 class="collection-name">TEES</h3>
-            <span class="collection-cta">Explore →</span>
-          </div>
-        </button>
-
-        <button type="button" class="collection-card" data-collection="bottoms">
-          <div class="collection-card-body">
-            <h3 class="collection-name">BOTTOMS</h3>
-            <span class="collection-cta">Explore →</span>
-          </div>
-        </button>
       </div>
     </section>
 
@@ -189,7 +249,23 @@
           <span class="concierge-arrow" aria-hidden="true">→</span>
         </a>
 
-        <!-- 2. WhatsApp Chat -->
+        <!-- 2. Join our WhatsApp Channel (same URL, icon & position as vbros.zavran.in) -->
+        <a href="https://whatsapp.com/channel/0029VbDghmB90x2xcZxcyh1w" class="concierge-row" data-link="waChannel" target="_blank" rel="noopener noreferrer">
+          <span class="concierge-icon icon-wa-channel" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"></path>
+              <path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14"></path>
+              <path d="M8 6v8"></path>
+            </svg>
+          </span>
+          <span class="concierge-copy">
+            <span class="concierge-title">Join our WhatsApp Channel</span>
+            <span class="concierge-sub">New arrivals &amp; offers, first</span>
+          </span>
+          <span class="concierge-arrow" aria-hidden="true">↗</span>
+        </a>
+
+        <!-- 3. WhatsApp Chat -->
         <a href="#" class="concierge-row" data-link="whatsapp" target="_blank" rel="noopener noreferrer">
           <span class="concierge-icon icon-whatsapp" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none">
@@ -332,8 +408,8 @@
   <!-- ==================== TOAST NOTIFICATION ==================== -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="config.js"></script>
-  <script src="script.js"></script>
+  <script src="config.js?v=20261210d"></script>
+  <script src="script.js?v=20261210d"></script>
   <!-- Failsafe: guarantees the splash curtain can never get stuck blank -->
   <script>
     setTimeout(function () {
