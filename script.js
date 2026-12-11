@@ -436,6 +436,106 @@
     }
   }
 
+  const autoCroppedCache = {};
+
+  function getAutoFittedSrc(src, mode, cb) {
+    if (!src) {
+      cb(src);
+      return;
+    }
+    const cacheKey = (mode === "pants" ? "pants:" : "shirts:") + src;
+    if (autoCroppedCache[cacheKey]) {
+      cb(autoCroppedCache[cacheKey]);
+      return;
+    }
+    const probe = new Image();
+    if (/^https?:\/\//i.test(src)) probe.crossOrigin = "anonymous";
+    probe.onerror = () => cb(src);
+    probe.onload = () => {
+      try {
+        const sw = Math.min(180, probe.naturalWidth || probe.width);
+        const sh = Math.max(1, Math.round(((probe.naturalHeight || probe.height) * sw) / Math.max(1, probe.naturalWidth || probe.width)));
+        const tmp = document.createElement("canvas");
+        tmp.width = sw;
+        tmp.height = sh;
+        const tctx = tmp.getContext("2d", { willReadFrequently: true });
+        tctx.drawImage(probe, 0, 0, sw, sh);
+        const data = tctx.getImageData(0, 0, sw, sh).data;
+        const px = (x, y) => {
+          const i = (y * sw + x) * 4;
+          return [data[i], data[i + 1], data[i + 2]];
+        };
+        const rowCounts = new Int32Array(sh);
+        const colCounts = new Int32Array(sw);
+        for (let y = 0; y < sh; y++) {
+          const v = y / Math.max(1, sh - 1);
+          const L = px(1, y);
+          const R = px(sw - 2, y);
+          for (let x = 0; x < sw; x++) {
+            const u = x / Math.max(1, sw - 1);
+            const T = px(x, 1);
+            const B = px(x, sh - 2);
+            const i = (y * sw + x) * 4;
+            const r = data[i], g = data[i + 1], b = data[i + 2];
+            const dRow =
+              Math.abs(r - (L[0] * (1 - u) + R[0] * u)) +
+              Math.abs(g - (L[1] * (1 - u) + R[1] * u)) +
+              Math.abs(b - (L[2] * (1 - u) + R[2] * u));
+            const dCol =
+              Math.abs(r - (T[0] * (1 - v) + B[0] * v)) +
+              Math.abs(g - (T[1] * (1 - v) + B[1] * v)) +
+              Math.abs(b - (T[2] * (1 - v) + B[2] * v));
+            if (Math.min(dRow, dCol) > 88) {
+              rowCounts[y]++;
+              colCounts[x]++;
+            }
+          }
+        }
+        const minRowFg = Math.max(3, Math.round(sw * 0.05));
+        const minColFg = Math.max(3, Math.round(sh * 0.045));
+        let minY = 0, maxY = sh - 1, minX = 0, maxX = sw - 1;
+        while (minY < sh && rowCounts[minY] < minRowFg) minY++;
+        while (maxY > minY && rowCounts[maxY] < minRowFg) maxY--;
+        while (minX < sw && colCounts[minX] < minColFg) minX++;
+        while (maxX > minX && colCounts[maxX] < minColFg) maxX--;
+
+        const boxW = maxX - minX + 1;
+        const boxH = maxY - minY + 1;
+        const iw = probe.naturalWidth || probe.width;
+        const ih = probe.naturalHeight || probe.height;
+
+        // Works for ANY size (even small far-away dress >= 10% OR tight close-up photo)
+        const hasValidBox = boxW >= sw * 0.1 && boxH >= sh * 0.1;
+        const sx = hasValidBox ? Math.max(0, Math.floor((minX / sw) * iw)) : 0;
+        const sy = hasValidBox ? Math.max(0, Math.floor((minY / sh) * ih)) : 0;
+        const cw = hasValidBox ? Math.min(iw - sx, Math.ceil((boxW / sw) * iw)) : iw;
+        const ch = hasValidBox ? Math.min(ih - sy, Math.ceil((boxH / sh) * ih)) : ih;
+
+        const out = document.createElement("canvas");
+        out.width = 480;
+        out.height = 640;
+        const octx = out.getContext("2d");
+        octx.fillStyle = "#e6e6e8";
+        octx.fillRect(0, 0, 480, 640);
+
+        if (mode === "pants") {
+          // Exact .fitting-pant-overlay zone: x 25%..75% (120..360), y 6.5%..93.5% (42..598)
+          octx.drawImage(probe, sx, sy, cw, ch, 120, 42, 240, 556);
+        } else {
+          // Exact .fitting-shirt-overlay zone: x 6%..94% (28..452), y 7%..93% (44..596)
+          octx.drawImage(probe, sx, sy, cw, ch, 28, 44, 424, 552);
+        }
+
+        const fittedUrl = out.toDataURL("image/jpeg", 0.9);
+        autoCroppedCache[cacheKey] = fittedUrl;
+        cb(fittedUrl);
+      } catch (_) {
+        cb(src);
+      }
+    };
+    probe.src = src;
+  }
+
   function dressFittingRoom(slide, mode, filterCssOverride, animate, colorNameOverride) {
     if (!fittingStageEl || !slide) return;
     const filterCss = filterCssOverride !== undefined ? filterCssOverride : (slide.baseFilter || "none");
@@ -462,27 +562,32 @@
     }
     updateOwnerContactLink();
 
-    if (!animate) {
-      targetImg.src = slide.src;
-      targetImg.style.filter = filterCss;
-      fittingStageEl.classList.add(stageClass);
-      if (fittingStatusPill) fittingStatusPill.textContent = "FITTED ✓";
-      return;
-    }
+    const applyFittedSrc = (finalSrc) => {
+      if (!animate) {
+        targetImg.src = finalSrc;
+        targetImg.style.filter = filterCss;
+        fittingStageEl.classList.add(stageClass);
+        if (fittingStatusPill) fittingStatusPill.textContent = "FITTED ✓";
+        return;
+      }
 
-    clearTimeout(dressingTimer);
-    fittingStageEl.classList.remove("is-fitted");
-    fittingStageEl.classList.add("is-dressing");
-    if (fittingStatusPill) fittingStatusPill.textContent = "FITTING…";
+      clearTimeout(dressingTimer);
+      fittingStageEl.classList.remove("is-fitted");
+      fittingStageEl.classList.add("is-dressing");
+      if (fittingStatusPill) fittingStatusPill.textContent = "FITTING…";
 
-    dressingTimer = setTimeout(() => {
-      targetImg.src = slide.src;
-      targetImg.style.filter = filterCss;
-      fittingStageEl.classList.remove("is-dressing");
-      fittingStageEl.classList.add(stageClass, "is-fitted");
-      if (fittingStatusPill) fittingStatusPill.textContent = "FITTED ✓";
-      setTimeout(() => fittingStageEl.classList.remove("is-fitted"), 900);
-    }, 360);
+      dressingTimer = setTimeout(() => {
+        targetImg.src = finalSrc;
+        targetImg.style.filter = filterCss;
+        fittingStageEl.classList.remove("is-dressing");
+        fittingStageEl.classList.add(stageClass, "is-fitted");
+        if (fittingStatusPill) fittingStatusPill.textContent = "FITTED ✓";
+        setTimeout(() => fittingStageEl.classList.remove("is-fitted"), 900);
+      }, 360);
+    };
+
+    // Use the exact image aligned in /admin Doll Cropper (100% WYSIWYG — never re-distorts user's manual crop)
+    applyFittedSrc(slide.src);
   }
 
   function renderMinimalColorDots() {
@@ -773,8 +878,25 @@
       }
     }
 
-    // Silently load newly uploaded shirts & pants + any hidden defaults from Vercel Blob (/api/looks)
-    fetch("/api/looks", { cache: "no-store" })
+    // If the owner JUST uploaded a new shirt/pant in /admin on this device, show it FIRST instantly!
+    let forceFreshApi = false;
+    try {
+      const freshUntil = Number(localStorage.getItem("vbros_force_fresh_until") || "0");
+      if (Date.now() < freshUntil) forceFreshApi = true;
+      const recentRaw = localStorage.getItem("vbros_recent_upload");
+      if (recentRaw) {
+        const recent = JSON.parse(recentRaw);
+        if (recent && recent.url && Date.now() - (recent.savedAt || 0) < 180000) {
+          hydrateUploadedLooks([recent], []);
+        } else {
+          localStorage.removeItem("vbros_recent_upload");
+        }
+      }
+    } catch (_) {}
+
+    // Silently load newly uploaded shirts & pants + any hidden defaults from Cloudinary (/api/looks)
+    const apiEndpoint = forceFreshApi ? "/api/looks?fresh=1&_t=" + Date.now() : "/api/looks";
+    fetch(apiEndpoint, { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!data) {
@@ -810,6 +932,11 @@
     const instagramSub = document.getElementById("instagramSub");
     if (instagramSub && brand.instagramHandle) {
       instagramSub.textContent = brand.instagramHandle + " · New arrivals & reels";
+    }
+
+    const waGroupSub = document.getElementById("waGroupSub");
+    if (waGroupSub && brand.waGroupSub) {
+      waGroupSub.textContent = brand.waGroupSub;
     }
 
     const justdialRow = document.getElementById("justdialRow");

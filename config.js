@@ -127,6 +127,7 @@
         instagramHandle: "@v_bro_s_bathu_basti_bambooflat",
         shortAddress: "ATR Main Road, Bhathu Basti · Port Blair – 744105",
         callSub: "+91 89009 41410 · Bhathu Basti, Port Blair",
+        waGroupSub: "Bhathu Basti VIP updates & fresh drops",
         justdialSub: "V Bro’s Men’s Wear · Bhathu Basti, Port Blair",
         footerCopy: "© 2026 V BRO’S MEN’S WEAR · BHATHU BASTI, PORT BLAIR (744105)"
       },
@@ -137,6 +138,7 @@
       },
       links: {
         waChannel: "https://whatsapp.com/channel/0029VbDghmB90x2xcZxcyh1w",
+        waGroup: "https://chat.whatsapp.com/IsnXAUqZhFD1jehAclLaRm?s=cl&p=a&iam=2",
         whatsapp:
           "https://wa.me/918900941410?text=Hi%20V%20BRO%27S%20Bhathu%20Basti%2C%20I%20found%20you%20via%20your%20QR%20page.%20",
         waCatalogue: "https://wa.me/c/918900941410",
@@ -175,20 +177,22 @@
         tagline: "WEAR YOUR CONFIDENCE.",
         instagramHandle: "@v_bro_s_bathu_basti_bambooflat",
         shortAddress: "Near APWD Site Office, Bambooflat · Andaman – 744107",
-        callSub: "+91 89009 41410 · Bambooflat, Andaman",
+        callSub: "+91 94760 82906 · Bambooflat, Andaman",
+        waGroupSub: "Bambooflat VIP updates & fresh drops",
         justdialSub: "V BRO’S Men’s Wear · Bambooflat",
         footerCopy: "© 2026 V BRO’S MEN’S WEAR · BAMBOOFLAT, ANDAMAN (744107)"
       },
       contact: {
-        whatsappNumber: "918900941410",
-        phoneDisplay: "+91 89009 41410",
-        phoneHref: "tel:+918900941410"
+        whatsappNumber: "919476082906",
+        phoneDisplay: "+91 94760 82906",
+        phoneHref: "tel:+919476082906"
       },
       links: {
         waChannel: "https://whatsapp.com/channel/0029VbDghmB90x2xcZxcyh1w",
+        waGroup: "https://chat.whatsapp.com/Hzx8ADEOTzZ7H1NwSKp15o?s=cl&p=a&iam=2",
         whatsapp:
-          "https://wa.me/918900941410?text=Hi%20V%20BRO%27S%20Bambooflat%2C%20I%20found%20you%20via%20your%20QR%20page.%20",
-        waCatalogue: "https://wa.me/c/918900941410",
+          "https://wa.me/919476082906?text=Hi%20V%20BRO%27S%20Bambooflat%2C%20I%20found%20you%20via%20your%20QR%20page.%20",
+        waCatalogue: "https://wa.me/c/919476082906",
         website: "",
         facebook: "",
         instagram: "https://www.instagram.com/v_bro_s_bathu_basti_bambooflat/",
@@ -203,8 +207,8 @@
         address:
           "V BRO'S Men's Wear, Near APWD Site Office, Bambooflat, Andaman & Nicobar Islands – 744107",
         hours: "Open Daily: 8:30 AM – 9:30 PM",
-        phone: "+91 89009 41410",
-        phoneHref: "tel:+918900941410",
+        phone: "+91 94760 82906",
+        phoneHref: "tel:+919476082906",
         note: "Exclusive Men's Wear Store near APWD Site Office, Bambooflat."
       },
       reviewHelper: {

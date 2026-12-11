@@ -132,8 +132,13 @@
       object-fit: cover;
       display: none;
     }
-    .dropzone.has-preview .dropzone-preview { display: block; }
-    .dropzone.has-preview .dropzone-hint { display: none; }
+    .dropzone.has-preview {
+      min-height: 54px;
+      padding: 10px 14px;
+    }
+    .dropzone.has-preview .dropzone-preview { display: none; }
+    .dropzone.has-preview .dropzone-hint { display: block; font-size: 0.72rem; }
+    .dropzone.has-preview .dropzone-sub { display: none; }
     .dropzone-hint {
       font-size: 0.78rem;
       color: var(--gold);
@@ -221,6 +226,140 @@
       margin: 0;
       font-size: 0.76rem;
       color: var(--muted);
+    }
+
+    /* Interactive 3-Second Touch Cropper + Live Doll Preview */
+    .cropper-box {
+      display: none;
+      margin: -4px 0 16px;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(242, 212, 136, 0.38);
+    }
+    .cropper-box.is-open {
+      display: block;
+    }
+    .cropper-tip {
+      margin: 0 0 10px;
+      font-size: 0.72rem;
+      color: #f6e0a8;
+      line-height: 1.45;
+    }
+    .cropper-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+    .crop-col-label {
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-align: center;
+      margin-bottom: 5px;
+    }
+    .crop-canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #e6e6e8;
+      border: 1.5px solid rgba(242, 212, 136, 0.65);
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+    }
+    .crop-canvas-wrap:active {
+      cursor: grabbing;
+    }
+    #cropCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .mini-doll-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #e6e6e8;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .mini-doll-base {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .mini-doll-shirt {
+      position: absolute;
+      top: 15.0%;
+      left: 50%;
+      width: 45.8%;
+      height: 34.8%;
+      transform: translateX(-50%);
+      object-fit: fill;
+      display: none;
+      clip-path: polygon(
+        39.5% 12%, 44% 8%, 56% 8%, 60.5% 12%,
+        79% 19.5%, 86% 26%, 90% 44%, 92% 89.5%,
+        80.5% 89.5%, 76.5% 45%, 74.5% 43.5%, 74.5% 89.5%,
+        50% 93%, 26% 89.5%, 25.5% 43.5%, 23.5% 45%,
+        19.5% 89.5%, 8% 89.5%, 10% 44%, 14% 26%, 21% 19.5%
+      );
+      pointer-events: none;
+    }
+    .mini-doll-pant {
+      position: absolute;
+      top: 38.2%;
+      left: 50%;
+      width: 54.5%;
+      height: 53.0%;
+      transform: translateX(-50%);
+      object-fit: fill;
+      display: none;
+      clip-path: polygon(
+        28.5% 7%, 71.5% 7%, 73.5% 24%, 71% 93%,
+        56.2% 93.2%, 50% 31.5%, 43.8% 93.2%, 29% 93%, 26.5% 24%
+      );
+      pointer-events: none;
+    }
+    .cropper-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .cropper-controls span {
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+    .cropper-controls input[type="range"] {
+      flex: 1;
+      margin: 0;
+      padding: 0;
+      accent-color: #d4af37;
+      cursor: pointer;
+    }
+    .btn-mini {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(242, 212, 136, 0.45);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
     }
   </style>
 </head>
@@ -314,7 +453,40 @@
         <input type="file" id="fileInput" accept="image/*" />
         <img class="dropzone-preview" id="previewImg" alt="Selected garment preview" />
         <div class="dropzone-hint">📷 Tap to Take Photo or Pick from Gallery</div>
-        <div class="dropzone-sub">Center 1 single shirt or pant straight facing camera</div>
+        <div class="dropzone-sub">Drag &amp; zoom below to align perfectly on the doll</div>
+      </div>
+
+      <!-- Interactive 3-Second Touch/Drag + Zoom Cropper with Live Doll Preview -->
+      <div class="cropper-box" id="dollCropperBox">
+        <p class="cropper-tip">✋ <strong>Drag photo</strong> with finger/mouse &amp; use <strong>Zoom</strong> so the collar/waist fits inside the gold outline. Check the <strong>Live Doll</strong> on the right!</p>
+        <div class="cropper-grid">
+          <div>
+            <div class="crop-col-label">1. Drag &amp; Zoom Here</div>
+            <div class="crop-canvas-wrap" id="cropCanvasWrap">
+              <canvas id="cropCanvas" width="300" height="400"></canvas>
+            </div>
+          </div>
+          <div>
+            <div class="crop-col-label">2. Live Doll Preview</div>
+            <div class="mini-doll-stage" id="miniDollStage">
+              <img class="mini-doll-base" src="https://res.cloudinary.com/dj3hvn4ja/image/upload/f_auto,q_auto,w_640,c_limit/v1796918730/vbros/fitting/mannequin-base.jpg" alt="Live doll preview" />
+              <img class="mini-doll-pant" id="miniDollPant" alt="" />
+              <img class="mini-doll-shirt" id="miniDollShirt" alt="" />
+            </div>
+          </div>
+        </div>
+        <div class="cropper-controls">
+          <span>🔍 Size</span>
+          <button type="button" class="btn-mini" id="cropZoomOutBtn" aria-label="Zoom out">−</button>
+          <input type="range" id="cropZoomSlider" min="0.4" max="4.0" step="0.02" value="1.25" />
+          <button type="button" class="btn-mini" id="cropZoomInBtn" aria-label="Zoom in">+</button>
+          <span id="cropZoomPct" style="min-width:38px;text-align:right;">125%</span>
+        </div>
+        <div class="cropper-controls" style="margin-top:6px;">
+          <span>↕ Height</span>
+          <input type="range" id="cropStretchYSlider" min="0.75" max="1.65" step="0.02" value="1" />
+          <button type="button" class="btn-mini" id="cropResetBtn">Reset</button>
+        </div>
       </div>
 
       <label for="captionInput">Garment Name / Caption</label>
@@ -347,6 +519,17 @@
     const dropzone = document.getElementById("dropzone");
     const previewImg = document.getElementById("previewImg");
     const categorySelect = document.getElementById("categorySelect");
+    const dollCropperBox = document.getElementById("dollCropperBox");
+    const cropCanvas = document.getElementById("cropCanvas");
+    const cropCtx = cropCanvas ? cropCanvas.getContext("2d") : null;
+    const cropZoomSlider = document.getElementById("cropZoomSlider");
+    const cropZoomOutBtn = document.getElementById("cropZoomOutBtn");
+    const cropZoomInBtn = document.getElementById("cropZoomInBtn");
+    const cropZoomPct = document.getElementById("cropZoomPct");
+    const cropStretchYSlider = document.getElementById("cropStretchYSlider");
+    const cropResetBtn = document.getElementById("cropResetBtn");
+    const miniDollShirt = document.getElementById("miniDollShirt");
+    const miniDollPant = document.getElementById("miniDollPant");
     const captionInput = document.getElementById("captionInput");
     const tryOnToggle = document.getElementById("tryOnToggle");
     const uploadBtn = document.getElementById("uploadBtn");
@@ -382,52 +565,252 @@
       statusMsg.className = "status" + (type ? " " + type : "");
     }
 
-    // Compress & resize phone camera images client-side (max 1200px, JPEG 0.85)
-    function compressImage(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error("Could not read file."));
-        reader.onload = () => {
-          const img = new Image();
-          img.onerror = () => reject(new Error("Invalid image file."));
-          img.onload = () => {
-            const maxDim = 1200;
-            let w = img.width;
-            let h = img.height;
-            if (w > maxDim || h > maxDim) {
-              if (w > h) {
-                h = Math.round((h * maxDim) / w);
-                w = maxDim;
-              } else {
-                w = Math.round((w * maxDim) / h);
-                h = maxDim;
-              }
-            }
-            const canvas = document.createElement("canvas");
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL("image/jpeg", 0.85));
-          };
-          img.src = reader.result;
-        };
-        reader.readAsDataURL(file);
+    // ==================== INTERACTIVE 3-SECOND TOUCH/DRAG + ZOOM DOLL CROPPER ====================
+    let cropImg = null;
+    let cropState = { zoom: 1.25, stretchY: 1, offsetX: 0, offsetY: 0 };
+    let isDraggingCrop = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let dragOrigX = 0;
+    let dragOrigY = 0;
+    const activePointers = new Map();
+    let pinchStartDist = 0;
+    let pinchStartZoom = 1;
+    let livePreviewDebounce = null;
+
+    // Exact silhouette guides matching styles.css (.fitting-shirt-overlay & .fitting-pant-overlay)
+    const SHIRT_GUIDE_PTS = [
+      [39.5, 12], [44, 8], [56, 8], [60.5, 12],
+      [79, 19.5], [86, 26], [90, 44], [92, 89.5],
+      [80.5, 89.5], [76.5, 45], [74.5, 43.5], [74, 89.5],
+      [50, 93], [26, 89.5], [25.5, 43.5], [23.5, 45],
+      [19.5, 89.5], [8, 89.5], [10, 44], [14, 26], [21, 19.5]
+    ];
+    const PANT_GUIDE_PTS = [
+      [28.5, 7], [71.5, 7], [73.5, 24], [71, 93],
+      [56.2, 93.2], [50, 31.5], [43.8, 93.2], [29, 93], [26.5, 24]
+    ];
+
+    function renderCroppedToCanvas(targetCanvas, drawGuide) {
+      if (!cropImg || !targetCanvas) return;
+      const ctx = targetCanvas.getContext("2d");
+      const cw = targetCanvas.width;
+      const ch = targetCanvas.height;
+
+      ctx.fillStyle = "#e6e6e8";
+      ctx.fillRect(0, 0, cw, ch);
+
+      const baseScale = Math.min(cw / cropImg.width, ch / cropImg.height);
+      const scale = baseScale * cropState.zoom;
+      const drawW = cropImg.width * scale;
+      const drawH = cropImg.height * scale * (cropState.stretchY || 1);
+      const dx = (cw - drawW) / 2 + cropState.offsetX * (cw / 300);
+      const dy = (ch - drawH) / 2 + cropState.offsetY * (ch / 400);
+
+      ctx.drawImage(cropImg, dx, dy, drawW, drawH);
+
+      if (drawGuide) {
+        const isPant = categorySelect && categorySelect.value === "pants";
+        const pts = isPant ? PANT_GUIDE_PTS : SHIRT_GUIDE_PTS;
+
+        // Dim outside the doll silhouette slightly so user clearly sees what lands on the doll
+        ctx.save();
+        ctx.fillStyle = "rgba(13, 11, 9, 0.36)";
+        ctx.beginPath();
+        ctx.rect(0, 0, cw, ch);
+        pts.forEach((p, idx) => {
+          const x = (p[0] / 100) * cw;
+          const y = (p[1] / 100) * ch;
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.closePath();
+        ctx.fill("evenodd");
+
+        // Crisp dashed gold outline of exact doll fit zone
+        ctx.strokeStyle = "#f6d77a";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        pts.forEach((p, idx) => {
+          const x = (p[0] / 100) * cw;
+          const y = (p[1] / 100) * ch;
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.closePath();
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function exportCroppedDataUrl(outW, outH, quality) {
+      const c = document.createElement("canvas");
+      c.width = outW;
+      c.height = outH;
+      renderCroppedToCanvas(c, false);
+      return c.toDataURL("image/jpeg", quality);
+    }
+
+    function updateCropperAndLiveDoll(immediateExport) {
+      if (!cropImg || !cropCanvas) return;
+      renderCroppedToCanvas(cropCanvas, true);
+
+      const syncDoll = () => {
+        const previewUrl = exportCroppedDataUrl(360, 480, 0.82);
+        const isPant = categorySelect && categorySelect.value === "pants";
+        if (miniDollShirt && miniDollPant) {
+          if (isPant) {
+            miniDollShirt.style.display = "none";
+            miniDollPant.src = previewUrl;
+            miniDollPant.style.display = "block";
+          } else {
+            miniDollPant.style.display = "none";
+            miniDollShirt.src = previewUrl;
+            miniDollShirt.style.display = "block";
+          }
+        }
+        compressedBase64 = exportCroppedDataUrl(750, 1000, 0.88);
+        previewImg.src = previewUrl;
+        dropzone.classList.add("has-preview");
+      };
+
+      if (immediateExport) {
+        clearTimeout(livePreviewDebounce);
+        syncDoll();
+      } else {
+        clearTimeout(livePreviewDebounce);
+        livePreviewDebounce = setTimeout(syncDoll, 45);
+      }
+    }
+
+    function setZoomValue(nextZoom, immediate) {
+      cropState.zoom = Number(Math.max(0.4, Math.min(4.0, nextZoom)).toFixed(2));
+      if (cropZoomSlider) cropZoomSlider.value = String(cropState.zoom);
+      if (cropZoomPct) cropZoomPct.textContent = Math.round(cropState.zoom * 100) + "%";
+      updateCropperAndLiveDoll(immediate);
+    }
+
+    function resetCropState() {
+      cropState = { zoom: 1.25, stretchY: 1, offsetX: 0, offsetY: 0 };
+      if (cropZoomSlider) cropZoomSlider.value = "1.25";
+      if (cropZoomPct) cropZoomPct.textContent = "125%";
+      if (cropStretchYSlider) cropStretchYSlider.value = "1";
+      updateCropperAndLiveDoll(true);
+    }
+
+    if (cropCanvas) {
+      const startDrag = (clientX, clientY) => {
+        if (!cropImg) return;
+        isDraggingCrop = true;
+        dragStartX = clientX;
+        dragStartY = clientY;
+        dragOrigX = cropState.offsetX;
+        dragOrigY = cropState.offsetY;
+      };
+      const moveDrag = (clientX, clientY) => {
+        if (!isDraggingCrop || !cropImg) return;
+        const rect = cropCanvas.getBoundingClientRect();
+        const scaleX = 300 / Math.max(rect.width, 1);
+        const scaleY = 400 / Math.max(rect.height, 1);
+        cropState.offsetX = dragOrigX + (clientX - dragStartX) * scaleX;
+        cropState.offsetY = dragOrigY + (clientY - dragStartY) * scaleY;
+        updateCropperAndLiveDoll(false);
+      };
+      const getPinchDist = () => {
+        const pts = Array.from(activePointers.values());
+        if (pts.length < 2) return 0;
+        return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      };
+      const endPointer = (e) => {
+        activePointers.delete(e.pointerId);
+        if (activePointers.size < 2) pinchStartDist = 0;
+        if (activePointers.size === 0 && isDraggingCrop) {
+          isDraggingCrop = false;
+          updateCropperAndLiveDoll(true);
+        }
+      };
+
+      cropCanvas.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        try { cropCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activePointers.size === 2) {
+          isDraggingCrop = false;
+          pinchStartDist = getPinchDist();
+          pinchStartZoom = cropState.zoom;
+        } else if (activePointers.size === 1) {
+          startDrag(e.clientX, e.clientY);
+        }
+      });
+      cropCanvas.addEventListener("pointermove", (e) => {
+        if (!activePointers.has(e.pointerId)) return;
+        e.preventDefault();
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activePointers.size === 2 && pinchStartDist > 0) {
+          const dist = getPinchDist();
+          setZoomValue(pinchStartZoom * (dist / pinchStartDist), false);
+        } else if (isDraggingCrop) {
+          moveDrag(e.clientX, e.clientY);
+        }
+      });
+      cropCanvas.addEventListener("pointerup", endPointer);
+      cropCanvas.addEventListener("pointercancel", endPointer);
+      cropCanvas.addEventListener("wheel", (e) => {
+        if (!cropImg) return;
+        e.preventDefault();
+        setZoomValue(cropState.zoom + (e.deltaY < 0 ? 0.12 : -0.12), false);
+      }, { passive: false });
+    }
+
+    if (cropZoomSlider) {
+      cropZoomSlider.addEventListener("input", () => {
+        setZoomValue(parseFloat(cropZoomSlider.value) || 1, false);
+      });
+      cropZoomSlider.addEventListener("change", () => updateCropperAndLiveDoll(true));
+    }
+    if (cropZoomOutBtn) {
+      cropZoomOutBtn.addEventListener("click", () => setZoomValue(cropState.zoom - 0.15, true));
+    }
+    if (cropZoomInBtn) {
+      cropZoomInBtn.addEventListener("click", () => setZoomValue(cropState.zoom + 0.15, true));
+    }
+    if (cropStretchYSlider) {
+      cropStretchYSlider.addEventListener("input", () => {
+        cropState.stretchY = parseFloat(cropStretchYSlider.value) || 1;
+        updateCropperAndLiveDoll(false);
+      });
+      cropStretchYSlider.addEventListener("change", () => updateCropperAndLiveDoll(true));
+    }
+
+    if (cropResetBtn) {
+      cropResetBtn.addEventListener("click", resetCropState);
+    }
+
+    if (categorySelect) {
+      categorySelect.addEventListener("change", () => {
+        if (cropImg) updateCropperAndLiveDoll(true);
       });
     }
 
-    fileInput.addEventListener("change", async () => {
+    fileInput.addEventListener("change", () => {
       const file = fileInput.files && fileInput.files[0];
       if (!file) return;
-      setStatus("Optimizing photo…", "");
-      try {
-        compressedBase64 = await compressImage(file);
-        previewImg.src = compressedBase64;
-        dropzone.classList.add("has-preview");
-        setStatus("Photo ready to upload.", "ok");
-      } catch (err) {
-        setStatus(err.message || "Could not process image.", "err");
-      }
+      setStatus("Loading photo into Doll Cropper…", "");
+      const reader = new FileReader();
+      reader.onerror = () => setStatus("Could not read image file.", "err");
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => setStatus("Invalid image file.", "err");
+        img.onload = () => {
+          cropImg = img;
+          if (dollCropperBox) dollCropperBox.classList.add("is-open");
+          resetCropState();
+          setStatus("Drag & zoom until it fits the Live Doll preview, then tap UPLOAD.", "ok");
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
     });
 
     async function safeJson(res) {
@@ -492,13 +875,26 @@
           throw new Error(data.error || "Upload failed.");
         }
 
+        // Tell Home page to bypass CDN cache & show this brand-new upload FIRST immediately
+        try {
+          localStorage.setItem("vbros_force_fresh_until", String(Date.now() + 180000));
+          if (data.look && data.look.url) {
+            localStorage.setItem(
+              "vbros_recent_upload",
+              JSON.stringify({ ...data.look, savedAt: Date.now() })
+            );
+          }
+        } catch (_) {}
+
         setStatus(
           selectedCategory === "pants"
-            ? "Uploaded! Your new pant is now live in the PANTS tab on the Home page."
-            : "Uploaded! Your new shirt is now live in the SHIRTS tab on the Home page.",
+            ? "Uploaded! Your new pant is now live FIRST in the PANTS tab with NEW ARRIVAL."
+            : "Uploaded! Your new shirt is now live FIRST in the SHIRTS tab with NEW ARRIVAL.",
           "ok"
         );
         compressedBase64 = "";
+        cropImg = null;
+        if (dollCropperBox) dollCropperBox.classList.remove("is-open");
         fileInput.value = "";
         captionInput.value = "";
         dropzone.classList.remove("has-preview");
@@ -522,6 +918,8 @@
               "ok"
             );
             compressedBase64 = "";
+            cropImg = null;
+            if (dollCropperBox) dollCropperBox.classList.remove("is-open");
             fileInput.value = "";
             captionInput.value = "";
             dropzone.classList.remove("has-preview");
@@ -557,6 +955,10 @@
         });
         const data = await safeJson(res);
         if (!res.ok) throw new Error(data.error || "Delete failed.");
+        try {
+          localStorage.setItem("vbros_force_fresh_until", String(Date.now() + 180000));
+          localStorage.removeItem("vbros_recent_upload");
+        } catch (_) {}
         setStatus("Garment removed from live carousel.", "ok");
         await loadLiveLooks();
       } catch (err) {
