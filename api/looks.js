@@ -375,7 +375,7 @@ export default async function handler(req, res) {
         return res.status(401).json({ error: "Incorrect admin password." });
       }
       const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
-      const { themeId, message, customLogoBase64, customLogoUrl } = body;
+      const { themeId, message, customLogoBase64, customLogoUrl, showFittingRoom, autoRotate } = body;
 
       let finalLogoUrl = typeof customLogoUrl === "string" ? customLogoUrl : "";
       if (customLogoBase64 && typeof customLogoBase64 === "string") {
@@ -395,6 +395,8 @@ export default async function handler(req, res) {
         themeId: String(themeId || "auto").trim(),
         message: String(message || "").trim().slice(0, 120),
         customLogoUrl: finalLogoUrl,
+        showFittingRoom: showFittingRoom !== false,
+        autoRotate: autoRotate !== false,
         updatedAt: new Date().toISOString()
       };
 

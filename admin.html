@@ -488,8 +488,21 @@
       <label for="functionMessageInput">Function Message (Shown Under Logo)</label>
       <input type="text" id="functionMessageInput" maxlength="120" placeholder="e.g. 🎄 MERRY CHRISTMAS · FLAT 20% OFF NEW ARRIVALS" />
 
+      <!-- Store Display Controls: Fitting Room & Auto-Rotate -->
+      <div style="margin:2px 0 14px;padding:12px 14px;border-radius:12px;background:rgba(0,0,0,0.34);border:1px solid rgba(242,212,136,0.25);display:flex;flex-direction:column;gap:10px;">
+        <div style="font-size:0.66rem;font-weight:700;letter-spacing:0.14em;color:#f2d488;text-transform:uppercase;">Home Display Settings</div>
+        <label style="display:flex;align-items:center;gap:10px;margin:0;cursor:pointer;text-transform:none;letter-spacing:0.02em;font-size:0.78rem;color:var(--ink);">
+          <input type="checkbox" id="showFittingRoomToggle" checked style="width:16px;height:16px;margin:0;accent-color:#d4af37;" />
+          <span>Show Fitting Room Doll on Home Page</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:10px;margin:0;cursor:pointer;text-transform:none;letter-spacing:0.02em;font-size:0.78rem;color:var(--ink);">
+          <input type="checkbox" id="autoRotateToggle" checked style="width:16px;height:16px;margin:0;accent-color:#d4af37;" />
+          <span>Auto-Rotate Dresses (turn off for manual ‹ › swipe only)</span>
+        </label>
+      </div>
+
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
-        <button type="button" class="btn-primary" id="saveFunctionBtn" style="flex:1;">SAVE FUNCTION LOGO &amp; MESSAGE</button>
+        <button type="button" class="btn-primary" id="saveFunctionBtn" style="flex:1;">SAVE LOGO &amp; SETTINGS</button>
         <button type="button" class="btn-del" id="resetFunctionBtn" style="padding:12px 16px;">RESET</button>
       </div>
       <p class="status" id="functionStatusMsg"></p>
@@ -1331,6 +1344,8 @@
     const logoDropzone = document.getElementById("logoDropzone");
     const logoPreviewImg = document.getElementById("logoPreviewImg");
     const functionMessageInput = document.getElementById("functionMessageInput");
+    const showFittingRoomToggle = document.getElementById("showFittingRoomToggle");
+    const autoRotateToggle = document.getElementById("autoRotateToggle");
     const saveFunctionBtn = document.getElementById("saveFunctionBtn");
     const resetFunctionBtn = document.getElementById("resetFunctionBtn");
     const functionStatusMsg = document.getElementById("functionStatusMsg");
@@ -1432,6 +1447,8 @@
       if (!cfg || !functionThemeSelect) return;
       functionThemeSelect.value = cfg.themeId || "auto";
       functionMessageInput.value = cfg.message || "";
+      if (showFittingRoomToggle) showFittingRoomToggle.checked = cfg.showFittingRoom !== false;
+      if (autoRotateToggle) autoRotateToggle.checked = cfg.autoRotate !== false;
       existingCustomLogoUrl = cfg.customLogoUrl || "";
       customLogoUploadBox.style.display = functionThemeSelect.value === "custom" ? "block" : "none";
       if (existingCustomLogoUrl && logoPreviewImg) {
@@ -1478,11 +1495,15 @@
       const themeId = themeIdOverride !== undefined ? themeIdOverride : functionThemeSelect.value;
       const message = msgOverride !== undefined ? msgOverride : functionMessageInput.value.trim();
       const localLogo = clearLogo ? "" : (customLogoBase64 || existingCustomLogoUrl);
+      const showFittingRoom = showFittingRoomToggle ? showFittingRoomToggle.checked : true;
+      const autoRotate = autoRotateToggle ? autoRotateToggle.checked : true;
 
       const localPayload = {
         themeId,
         message,
-        customLogoUrl: localLogo
+        customLogoUrl: localLogo,
+        showFittingRoom,
+        autoRotate
       };
 
       // Always save to localStorage immediately so localhost preview works even without Vercel Blob!
@@ -1510,7 +1531,9 @@
             themeId,
             message,
             customLogoBase64: clearLogo ? "" : customLogoBase64,
-            customLogoUrl: clearLogo ? "" : existingCustomLogoUrl
+            customLogoUrl: clearLogo ? "" : existingCustomLogoUrl,
+            showFittingRoom,
+            autoRotate
           })
         });
         const data = await safeJson(res);
@@ -1540,6 +1563,8 @@
     resetFunctionBtn.addEventListener("click", () => {
       functionThemeSelect.value = "auto";
       functionMessageInput.value = "";
+      if (showFittingRoomToggle) showFittingRoomToggle.checked = true;
+      if (autoRotateToggle) autoRotateToggle.checked = true;
       customLogoUploadBox.style.display = "none";
       customLogoBase64 = "";
       existingCustomLogoUrl = "";

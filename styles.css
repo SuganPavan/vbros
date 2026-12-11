@@ -1558,6 +1558,35 @@ body.intro-done .festival-top-ribbon.is-ready {
 }
 
 /* Mobile-only full-width pill below color dots (appears only after fitting a dress, never shrinks images) */
+/* Admin Toggle: Hide Fitting Room Doll -> Clean Centered Single-Dress Showcase */
+body.no-fitting-room .fitting-room-card {
+  display: none;
+}
+body.no-fitting-room .fitting-grid {
+  grid-template-columns: minmax(0, 390px);
+}
+body.no-fitting-room .shirt-orbit-stage {
+  grid-column: 1;
+  min-height: 468px;
+}
+body.no-fitting-room .mobile-send-look-btn {
+  display: inline-flex;
+  grid-column: 1 / -1;
+  grid-row: 5;
+  max-width: 390px;
+  justify-self: center;
+}
+@media (max-width: 639px) {
+  body.no-fitting-room .fitting-grid {
+    grid-template-columns: 1fr;
+  }
+  body.no-fitting-room .shirt-orbit-stage {
+    grid-column: 1 / -1;
+    height: 360px;
+    min-height: 0;
+  }
+}
+
 .mobile-send-look-btn {
   display: none;
 }
@@ -2115,7 +2144,36 @@ body.intro-done .festival-top-ribbon.is-ready {
   }
 
   /* Row 5 Full-Width (only shown after user taps a dress to fit!): Send exact fitted dress to WhatsApp */
-  .mobile-send-look-btn {
+  /* Admin Toggle: Hide Fitting Room Doll -> Clean Centered Single-Dress Showcase */
+body.no-fitting-room .fitting-room-card {
+  display: none;
+}
+body.no-fitting-room .fitting-grid {
+  grid-template-columns: minmax(0, 390px);
+}
+body.no-fitting-room .shirt-orbit-stage {
+  grid-column: 1;
+  min-height: 468px;
+}
+body.no-fitting-room .mobile-send-look-btn {
+  display: inline-flex;
+  grid-column: 1 / -1;
+  grid-row: 5;
+  max-width: 390px;
+  justify-self: center;
+}
+@media (max-width: 639px) {
+  body.no-fitting-room .fitting-grid {
+    grid-template-columns: 1fr;
+  }
+  body.no-fitting-room .shirt-orbit-stage {
+    grid-column: 1 / -1;
+    height: 360px;
+    min-height: 0;
+  }
+}
+
+.mobile-send-look-btn {
     grid-column: 1 / -1;
     grid-row: 5;
     justify-self: center;

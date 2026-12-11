@@ -390,12 +390,35 @@
     return "";
   }
 
+  let adminAutoRotateEnabled = true;
+  let adminShowFittingRoom = true;
+  let restartOrbitFn = function () {};
+
+  function applyDisplaySettings(cfgObj) {
+    if (cfgObj && typeof cfgObj === "object") {
+      adminShowFittingRoom = cfgObj.showFittingRoom !== false;
+      adminAutoRotateEnabled = cfgObj.autoRotate !== false;
+    } else {
+      adminShowFittingRoom = true;
+      adminAutoRotateEnabled = true;
+    }
+    document.body.classList.toggle("no-fitting-room", !adminShowFittingRoom);
+    updateOwnerContactLink();
+    if (!adminAutoRotateEnabled) {
+      stopAutoRotate();
+    } else {
+      restartOrbitFn();
+    }
+  }
+
   function updateOwnerContactLink() {
     const storeName = (cfg.brand && cfg.brand.storeName) || "V BRO'S Men's Wear";
     if (fittingCallBtn && cfg.showroom && cfg.showroom.phoneHref) {
       fittingCallBtn.setAttribute("href", cfg.showroom.phoneHref);
     }
 
+    const noFittingMode = !adminShowFittingRoom;
+    const currentSlide = activeSlides[activeIndex];
     const hasFitted = Boolean(wornShirt || wornPant);
     const parts = ["Hi " + storeName + "!"];
 
@@ -416,6 +439,12 @@
       if (shirtUrl) parts.push("Shirt Photo: " + shirtUrl);
       if (pantUrl) parts.push("Pant Photo: " + pantUrl);
       parts.push("Please share available sizes & price.");
+    } else if (noFittingMode && currentSlide) {
+      parts.push("I liked this " + (activeMode === "pants" ? "pant" : "shirt") + " on your website:");
+      parts.push("• " + currentSlide.caption + (activeColorName ? " (Color: " + activeColorName + ")" : ""));
+      const photoUrl = toAbsolutePhotoUrl(currentSlide.src);
+      if (photoUrl) parts.push("Photo: " + photoUrl);
+      parts.push("Please share available sizes & price.");
     } else {
       parts.push("I visited your website and would like to enquire about your latest Men's Wear collection.");
     }
@@ -425,11 +454,11 @@
 
     if (mobileSendLookBtn) {
       mobileSendLookBtn.setAttribute("href", waHref);
-      mobileSendLookBtn.hidden = !hasFitted;
+      mobileSendLookBtn.hidden = !(hasFitted || (noFittingMode && currentSlide));
     }
 
     // Also sync the main WhatsApp Chat row in CONNECT WITH US once the customer has fitted a dress!
-    if (hasFitted) {
+    if (hasFitted || noFittingMode) {
       document.querySelectorAll('[data-link="whatsapp"]').forEach((el) => {
         el.setAttribute("href", waHref);
       });
@@ -775,7 +804,7 @@
 
     const startOrbit = () => {
       clearInterval(orbitTimer);
-      if (activeSlides.length > 1 && !document.hidden && !isPaused && !userLockedSelection) {
+      if (adminAutoRotateEnabled && activeSlides.length > 1 && !document.hidden && !isPaused && !userLockedSelection) {
         orbitTimer = setInterval(() => {
           activeIndex = (activeIndex + 1) % activeSlides.length;
           renderOrbitSlots();
@@ -783,6 +812,7 @@
       }
     };
 
+    restartOrbitFn = startOrbit;
     stopAutoRotate = () => {
       userLockedSelection = true;
       clearInterval(orbitTimer);
@@ -938,6 +968,7 @@
             localStorage.setItem("vbros_function_theme", JSON.stringify(data.functionTheme));
           } catch (_) {}
           applyFunctionTheme(data.functionTheme);
+          applyDisplaySettings(data.functionTheme);
         }
       })
       .catch(() => {
@@ -2677,6 +2708,7 @@
       if (raw) cachedTheme = JSON.parse(raw);
     } catch (_) {}
     applyFunctionTheme(cachedTheme);
+    if (typeof applyDisplaySettings === "function") applyDisplaySettings(cachedTheme);
   }
 
   initFestivalTheme();
