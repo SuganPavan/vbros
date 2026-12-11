@@ -1,5 +1,5 @@
 /**
- * V BRO'S FAMILY STORE — Existing Luxury Design + Auto-Scrolling Home Runway
+ * V BRO'S MEN'S WEAR — Existing Luxury Design + Auto-Scrolling Home Runway
  * Auto-scroll & auto-image-change real outfit showcase in Home section
  * + Collection Modals, Google Review Helper, Private Feedback & Showroom Modal
  */
@@ -826,6 +826,35 @@
       const visibleDefaultShirts = HOME_SLIDES.filter((s) => !hiddenSet.has(s.src));
       const visibleDefaultPants = HOME_PANTS.filter((p) => !hiddenSet.has(p.src));
 
+      const COLOR_PRESET_MAP = {
+        black: { name: "Jet Black", hex: "#1b1c1f", filter: "saturate(0.1) brightness(0.32) contrast(1.26)" },
+        navy: { name: "Navy Blue", hex: "#1e324d", filter: "hue-rotate(155deg) saturate(1.15) brightness(0.84)" },
+        olive: { name: "Olive Green", hex: "#55644a", filter: "hue-rotate(48deg) saturate(0.95) brightness(0.92)" },
+        maroon: { name: "Maroon", hex: "#64262e", filter: "hue-rotate(-45deg) saturate(1.25) brightness(0.84)" },
+        brown: { name: "Dark Brown", hex: "#4a3326", filter: "sepia(0.6) hue-rotate(-14deg) saturate(1.35) brightness(0.54)" },
+        beige: { name: "Sand Beige", hex: "#c8b598", filter: "saturate(0.45) brightness(1.32)" },
+        white: { name: "Crisp White", hex: "#eceae4", filter: "saturate(0.12) brightness(1.48)" },
+        grey: { name: "Charcoal Grey", hex: "#585c63", filter: "saturate(0.12) brightness(0.9) contrast(1.08)" },
+        sky: { name: "Sky Blue", hex: "#6892b8", filter: "hue-rotate(140deg) saturate(1.05) brightness(1.14)" }
+      };
+
+      function resolveUploadColors(rawColors) {
+        if (!Array.isArray(rawColors) || rawColors.length === 0) {
+          return [{ name: "Original", hex: "#d4af37", filter: "none" }];
+        }
+        const out = [];
+        rawColors.forEach((c) => {
+          if (c && c.key === "original") {
+            out.push({ name: c.name || "Original", hex: c.hex || "#d4af37", filter: "none" });
+          } else if (c && c.key && COLOR_PRESET_MAP[c.key]) {
+            out.push(COLOR_PRESET_MAP[c.key]);
+          } else if (c && c.name && c.hex) {
+            out.push({ name: c.name, hex: c.hex, filter: c.filter || "none" });
+          }
+        });
+        return out.length ? out : [{ name: "Original", hex: "#d4af37", filter: "none" }];
+      }
+
       const safeUploads = Array.isArray(allUploads) ? allUploads : [];
       const uploadedShirts = safeUploads
         .filter((item) => String(item.category || "").toLowerCase().trim() !== "pants")
@@ -835,7 +864,7 @@
           shortName: getShortName(item.caption || "New Shirt"),
           isNew: true,
           baseFilter: "none",
-          colors: [{ name: "Original", hex: "#d4af37", filter: "none" }]
+          colors: resolveUploadColors(item.colors)
         }));
 
       const uploadedPants = safeUploads
@@ -846,7 +875,7 @@
           shortName: getShortName(item.caption || "New Pant"),
           isNew: true,
           baseFilter: "none",
-          colors: [{ name: "Original", hex: "#d4af37", filter: "none" }]
+          colors: resolveUploadColors(item.colors)
         }));
 
       const combinedShirts = uploadedShirts.concat(visibleDefaultShirts);
@@ -1079,8 +1108,8 @@
 
     function buildReviewText() {
       const tpl = helper.templates[templateIdx] || {
-        base: "Great shopping experience at V BRO'S Family Store!",
-        withChips: "Great shopping experience at V BRO'S Family Store — loved {chips}!"
+        base: "Great shopping experience at V BRO'S Men's Wear!",
+        withChips: "Great shopping experience at V BRO'S Men's Wear — loved {chips}!"
       };
       if (selectedChips.size === 0) return tpl.base;
       const phrases = helper.chips

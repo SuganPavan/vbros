@@ -361,6 +361,66 @@
       text-transform: uppercase;
       cursor: pointer;
     }
+    .color-mgr-box {
+      margin: 0 0 14px;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid rgba(242, 212, 136, 0.25);
+    }
+    .primary-color-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .primary-color-row input[type="color"] {
+      width: 38px;
+      height: 36px;
+      padding: 2px;
+      border-radius: 10px;
+      border: 1px solid rgba(242, 212, 136, 0.45);
+      background: rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .primary-color-row input[type="text"] {
+      margin-bottom: 0;
+      padding: 9px 12px;
+      font-size: 0.8rem;
+    }
+    .variant-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .variant-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.68rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .variant-chip.is-selected {
+      border-color: #f6d77a;
+      background: rgba(212, 175, 55, 0.2);
+      color: #fff5d6;
+    }
+    .variant-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
@@ -489,6 +549,20 @@
         </div>
       </div>
 
+      <label>Garment Colors (Auto-Detected or Pick Manually)</label>
+      <div class="color-mgr-box">
+        <label style="display:flex;align-items:center;gap:8px;margin-bottom:10px;cursor:pointer;text-transform:none;letter-spacing:0.02em;font-size:0.76rem;color:#f2d488;">
+          <input type="checkbox" id="autoColorToggle" checked style="width:15px;height:15px;margin:0;accent-color:#d4af37;" />
+          <span>Auto Color (detect real color from photo)</span>
+        </label>
+        <div class="primary-color-row">
+          <input type="color" id="primaryColorHex" value="#243b34" aria-label="Primary garment color" />
+          <input type="text" id="primaryColorName" maxlength="20" value="Original" placeholder="Color name (e.g. Forest Green)" />
+        </div>
+        <div style="font-size:0.65rem;color:var(--muted);margin-bottom:6px;">Extra Colors Available in Store (Optional — tap to add dots):</div>
+        <div class="variant-chips" id="variantColorChips"></div>
+      </div>
+
       <label for="captionInput">Garment Name / Caption</label>
       <input type="text" id="captionInput" maxlength="80" placeholder="e.g. Olive Linen Shirt · Sizes M–XXL" />
 
@@ -530,6 +604,10 @@
     const cropResetBtn = document.getElementById("cropResetBtn");
     const miniDollShirt = document.getElementById("miniDollShirt");
     const miniDollPant = document.getElementById("miniDollPant");
+    const autoColorToggle = document.getElementById("autoColorToggle");
+    const primaryColorHex = document.getElementById("primaryColorHex");
+    const primaryColorName = document.getElementById("primaryColorName");
+    const variantColorChips = document.getElementById("variantColorChips");
     const captionInput = document.getElementById("captionInput");
     const tryOnToggle = document.getElementById("tryOnToggle");
     const uploadBtn = document.getElementById("uploadBtn");
@@ -673,6 +751,7 @@
         compressedBase64 = exportCroppedDataUrl(750, 1000, 0.88);
         previewImg.src = previewUrl;
         dropzone.classList.add("has-preview");
+        autoDetectGarmentColor();
       };
 
       if (immediateExport) {
@@ -813,6 +892,121 @@
       reader.readAsDataURL(file);
     });
 
+    // ==================== GARMENT COLOR PICKER + AUTO COLOR DETECTOR ====================
+    const EXTRA_COLOR_OPTIONS = [
+      { key: "black", name: "Jet Black", hex: "#1b1c1f" },
+      { key: "navy", name: "Navy Blue", hex: "#1e324d" },
+      { key: "olive", name: "Olive Green", hex: "#55644a" },
+      { key: "maroon", name: "Maroon", hex: "#64262e" },
+      { key: "brown", name: "Dark Brown", hex: "#4a3326" },
+      { key: "beige", name: "Sand Beige", hex: "#c8b598" },
+      { key: "white", name: "Crisp White", hex: "#eceae4" },
+      { key: "grey", name: "Charcoal Grey", hex: "#585c63" },
+      { key: "sky", name: "Sky Blue", hex: "#6892b8" }
+    ];
+    const selectedVariantKeys = new Set();
+
+    if (variantColorChips) {
+      EXTRA_COLOR_OPTIONS.forEach((opt) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "variant-chip";
+        chip.innerHTML = '<span class="variant-dot" style="background:' + opt.hex + '"></span><span>' + opt.name + "</span>";
+        chip.addEventListener("click", () => {
+          if (selectedVariantKeys.has(opt.key)) selectedVariantKeys.delete(opt.key);
+          else selectedVariantKeys.add(opt.key);
+          chip.classList.toggle("is-selected", selectedVariantKeys.has(opt.key));
+        });
+        variantColorChips.appendChild(chip);
+      });
+    }
+
+    function rgbToHex(r, g, b) {
+      return "#" + [r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
+    }
+
+    function nameClosestColor(r, g, b) {
+      const palette = [
+        ["Jet Black", 24, 24, 28],
+        ["Charcoal", 62, 65, 70],
+        ["Ash Grey", 145, 148, 152],
+        ["Crisp White", 238, 236, 232],
+        ["Cream", 225, 214, 194],
+        ["Sand Beige", 196, 174, 142],
+        ["Camel Brown", 155, 112, 74],
+        ["Dark Brown", 68, 46, 36],
+        ["Navy Blue", 30, 50, 78],
+        ["Indigo Denim", 52, 82, 118],
+        ["Sky Blue", 112, 154, 194],
+        ["Forest Green", 30, 58, 48],
+        ["Olive Green", 86, 102, 72],
+        ["Maroon", 98, 36, 44],
+        ["Rust", 154, 72, 46]
+      ];
+      let best = "Original";
+      let bestDist = Infinity;
+      for (let i = 0; i < palette.length; i++) {
+        const [, pr, pg, pb] = palette[i];
+        const d = (r - pr) * (r - pr) + (g - pg) * (g - pg) + (b - pb) * (b - pb);
+        if (d < bestDist) {
+          bestDist = d;
+          best = palette[i][0];
+        }
+      }
+      return best;
+    }
+
+    function autoDetectGarmentColor() {
+      if (!cropImg || !autoColorToggle || !autoColorToggle.checked) return;
+      try {
+        const c = document.createElement("canvas");
+        c.width = 120;
+        c.height = 160;
+        renderCroppedToCanvas(c, false);
+        const data = c.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, 120, 160).data;
+        let sr = 0, sg = 0, sb = 0, cnt = 0;
+        // Sample center garment area (excluding #e6e6e8 studio backdrop)
+        for (let y = 34; y < 126; y += 2) {
+          for (let x = 32; x < 88; x += 2) {
+            const idx = (y * 120 + x) * 4;
+            const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+            const bgDiff = Math.abs(r - 230) + Math.abs(g - 230) + Math.abs(b - 232);
+            if (bgDiff > 24) {
+              sr += r; sg += g; sb += b; cnt++;
+            }
+          }
+        }
+        if (cnt > 12) {
+          const r = Math.round(sr / cnt);
+          const g = Math.round(sg / cnt);
+          const b = Math.round(sb / cnt);
+          if (primaryColorHex) primaryColorHex.value = rgbToHex(r, g, b);
+          if (primaryColorName) primaryColorName.value = nameClosestColor(r, g, b);
+        }
+      } catch (_) {}
+    }
+
+    function buildSelectedColorsPayload() {
+      const hex = (primaryColorHex && primaryColorHex.value) || "#d4af37";
+      const name = (primaryColorName && primaryColorName.value.trim()) || "Original";
+      const list = [{ key: "original", hex, name }];
+      selectedVariantKeys.forEach((k) => list.push({ key: k }));
+      return list;
+    }
+
+    if (autoColorToggle) {
+      autoColorToggle.addEventListener("change", () => {
+        if (autoColorToggle.checked && cropImg) autoDetectGarmentColor();
+      });
+    }
+    if (primaryColorHex || primaryColorName) {
+      [primaryColorHex, primaryColorName].forEach((el) => {
+        if (el) el.addEventListener("input", () => {
+          if (autoColorToggle) autoColorToggle.checked = false;
+        });
+      });
+    }
+
     async function safeJson(res) {
       const text = await res.text();
       try {
@@ -853,6 +1047,7 @@
 
       const selectedCategory = categorySelect && categorySelect.value === "pants" ? "pants" : "shirts";
       const finalCaption = captionInput.value.trim() || "New Arrival — V BRO'S Men's Wear";
+      const selectedColors = buildSelectedColorsPayload();
 
       try {
         const res = await fetch("/api/looks", {
@@ -866,6 +1061,7 @@
             contentType: "image/jpeg",
             category: selectedCategory,
             caption: finalCaption,
+            colors: selectedColors,
             tryOnModel: useTryOn
           })
         });
@@ -908,6 +1104,7 @@
               url: compressedBase64,
               category: selectedCategory,
               caption: finalCaption,
+              colors: selectedColors,
               uploadedAt: new Date().toISOString()
             });
             localStorage.setItem("vbros_local_uploads", JSON.stringify(localList.slice(0, 12)));

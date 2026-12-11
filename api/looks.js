@@ -158,8 +158,50 @@ async function saveRawJson(cfg, publicId, obj) {
 function encodeCaptionSlug(caption) {
   const clean = String(caption || "New Arrival — V BRO'S Men's Wear")
     .trim()
-    .slice(0, 80);
+    .slice(0, 60);
   return Buffer.from(clean, "utf8").toString("base64url");
+}
+
+function encodeColorsSlug(colors) {
+  if (!Array.isArray(colors) || colors.length === 0) return "";
+  const compact = colors
+    .slice(0, 6)
+    .map((c) => {
+      if (typeof c === "string") return c.trim().slice(0, 24);
+      if (c && typeof c === "object") {
+        const key = String(c.key || "").trim();
+        if (key) return key;
+        const hex = String(c.hex || "#d4af37").replace(/[^#a-fA-F0-9]/g, "").slice(0, 7) || "#d4af37";
+        const name = String(c.name || "Original").trim().slice(0, 20);
+        return `o:${hex}:${name}`;
+      }
+      return "";
+    })
+    .filter(Boolean)
+    .join("|");
+  return compact ? Buffer.from(compact, "utf8").toString("base64url") : "";
+}
+
+function decodeColorsSlug(encoded) {
+  if (!encoded) return null;
+  try {
+    const clean = String(encoded).replace(/-[A-Za-z0-9]{7,}$/, "");
+    const raw = Buffer.from(clean, "base64url").toString("utf8").trim();
+    if (!raw) return null;
+    const list = raw
+      .split("|")
+      .map((tok) => {
+        if (tok.startsWith("o:")) {
+          const [, hex, ...rest] = tok.split(":");
+          return { key: "original", hex: hex || "#d4af37", name: rest.join(":") || "Original" };
+        }
+        return { key: tok };
+      })
+      .filter((x) => x.key);
+    return list.length ? list : null;
+  } catch (_) {
+    return null;
+  }
 }
 
 function decodeMetaFromPublicId(publicId) {
@@ -168,20 +210,22 @@ function decodeMetaFromPublicId(publicId) {
     const parts = base.split("__");
     const maybeCat = parts.length >= 3 ? String(parts[1] || "").toLowerCase() : "";
     if (parts.length >= 3 && (maybeCat === "shirts" || maybeCat === "pants")) {
-      const encoded = parts.slice(2).join("__").replace(/-[A-Za-z0-9]{7,}$/, "");
-      const decoded = Buffer.from(encoded, "base64url").toString("utf8").trim();
+      const encodedCap = String(parts[2] || "").replace(/-[A-Za-z0-9]{7,}$/, "");
+      const decoded = Buffer.from(encodedCap, "base64url").toString("utf8").trim();
+      const colors = parts.length >= 4 ? decodeColorsSlug(parts.slice(3).join("__")) : null;
       return {
         category: maybeCat,
-        caption: decoded || "New Arrival — V BRO'S Men's Wear"
+        caption: decoded || "New Arrival — V BRO'S Men's Wear",
+        colors
       };
     }
     if (parts.length >= 2) {
       const encoded = parts.slice(1).join("__").replace(/-[A-Za-z0-9]{7,}$/, "");
       const decoded = Buffer.from(encoded, "base64url").toString("utf8").trim();
-      if (decoded) return { category: "shirts", caption: decoded };
+      if (decoded) return { category: "shirts", caption: decoded, colors: null };
     }
   } catch (_) {}
-  return { category: "shirts", caption: "New Arrival — V BRO'S Men's Wear" };
+  return { category: "shirts", caption: "New Arrival — V BRO'S Men's Wear", colors: null };
 }
 
 function extractPublicIdFromUrl(url) {
@@ -312,6 +356,7 @@ export default async function handler(req, res) {
             publicId: r.public_id,
             category: meta.category,
             caption: meta.caption,
+            colors: meta.colors || null,
             uploadedAt: r.created_at
           };
         });
@@ -364,7 +409,7 @@ export default async function handler(req, res) {
       }
 
       const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
-      const { imageBase64, contentType, caption, category, tryOnModel } = body;
+      const { imageBase64, contentType, caption, category, colors, tryOnModel } = body;
 
       if (!imageBase64 || typeof imageBase64 !== "string") {
         return res.status(400).json({ error: "Missing image data." });
@@ -389,11 +434,15 @@ export default async function handler(req, res) {
 
       const safeCategory = String(category || "").toLowerCase().trim() === "pants" ? "pants" : "shirts";
       const slug = encodeCaptionSlug(caption);
-      const publicId = `${UPLOADS_PREFIX}${Date.now()}__${safeCategory}__${slug}`;
+      const colorSlug = encodeColorsSlug(colors);
+      const publicId = colorSlug
+        ? `${UPLOADS_PREFIX}${Date.now()}__${safeCategory}__${slug}__${colorSlug}`
+        : `${UPLOADS_PREFIX}${Date.now()}__${safeCategory}__${slug}`;
       const dataUri = `data:${mime};base64,${base64Data}`;
 
       const uploaded = await cloudinaryUpload(cfg, "image", dataUri, publicId);
       const optimizedUrl = optimizeCloudinaryUrl(uploaded.secure_url, 640);
+      const decodedMeta = decodeMetaFromPublicId(uploaded.public_id);
 
       return res.status(200).json({
         ok: true,
@@ -401,7 +450,8 @@ export default async function handler(req, res) {
           url: optimizedUrl,
           publicId: uploaded.public_id,
           category: safeCategory,
-          caption: caption ? String(caption).trim() : "New Arrival — V BRO'S Men's Wear"
+          caption: caption ? String(caption).trim() : "New Arrival — V BRO'S Men's Wear",
+          colors: decodedMeta.colors || null
         }
       });
     }
